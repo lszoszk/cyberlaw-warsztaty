@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rozprawa karna Sim — playtest</title>
+<style>
+:root{--bg:#f5f5f4;--panel:#fff;--soft:#fafaf9;--border:#d6d3d1;--text:#0f172a;--muted:#475569;--accent:#111827;--ok:#ecfdf5;--okb:#86efac;--bad:#fef2f2;--badb:#fca5a5;--warn:#fffbeb;--warnb:#fcd34d;--shadow:0 8px 24px rgba(15,23,42,.06)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.topbar{background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}.container{width:min(1560px,calc(100vw - 24px));margin:0 auto}
+.topbar-inner{display:flex;justify-content:space-between;gap:24px;padding:18px 0}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:#64748b;margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}.hero{display:grid;grid-template-columns:1fr;gap:24px;padding:32px 0}.hero-main{padding:28px}
+h1,h2,h3,h4,p{margin:0}.title{font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.03em}.subtle{color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}button{border:0;border-radius:14px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer}.btn-primary{background:var(--accent);color:#fff}.btn-secondary{background:#e7e5e4;color:var(--text)}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;padding:20px 0 28px}.panel-header{padding:14px 16px;border-bottom:1px solid #e7e5e4;font-size:14px;font-weight:800}.panel-body{padding:14px}.stack{display:grid;gap:14px}
+.doc-item{width:100%;text-align:left;background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:10px 12px;cursor:pointer}.doc-item.active{border-color:#334155;background:#f8fafc}.doc-title{font-size:13px;font-weight:800}.doc-meta{font-size:12px;color:#64748b;margin-top:4px}
+.main-block{padding:22px}.tag{display:inline-flex;padding:6px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--border);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.notice{margin-top:16px;background:var(--soft);border:1px solid #e7e5e4;border-radius:16px;padding:16px;color:var(--muted);line-height:1.65;font-size:15px}
+.doc-preview{background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:18px;max-height:58vh;overflow:auto}.doc-sheet{font-family:Georgia,serif;color:#1e293b;line-height:1.74;font-size:15px}
+.decision-list{display:grid;gap:12px;margin-top:18px}.option{border:1px solid #e7e5e4;border-radius:16px;padding:14px 16px;background:#fff;display:flex;gap:12px;align-items:flex-start;cursor:pointer}.option.selected{border-color:#334155;background:#f8fafc}
+.feedback{border-radius:16px;padding:16px;border:1px solid;margin-top:16px}.feedback.ok{background:var(--ok);border-color:var(--okb);color:#166534}.feedback.bad{background:var(--bad);border-color:var(--badb);color:#991b1b}.feedback.warn{background:var(--warn);border-color:var(--warnb);color:#92400e}
+.hidden{display:none!important}.timeline-item{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
+.progress-card{padding:16px;min-width:320px}.progress-track{height:8px;background:#e7e5e4;border-radius:999px;overflow:hidden;margin-top:10px}.progress-bar{height:100%;background:#334155;border-radius:999px;width:8%}
+.small-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:13px;color:var(--muted)}.small-grid strong{color:var(--text)}
+.check-item{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);line-height:1.5}.check-dot{width:10px;height:10px;border-radius:999px;margin-top:6px;background:#d6d3d1;flex:0 0 auto}.check-dot.done{background:#111827}
+.result-list{display:grid;gap:10px;margin-top:14px}.result-item{font-size:16px; padding:16px; line-height:1.8;background:var(--soft);border:1px solid #e7e5e4;border-radius:14px;padding:12px 14px;font-size:14px}
+textarea,input[type="text"],input[type="date"],input[type="time"]{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:14px}
+.form-grid{gap:16px;display:grid;gap:12px;margin-top:16px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}.footer-note{font-size:12px;color:#64748b}
+.doc-form{background:#fff;border:1px solid #d6d3d1;border-radius:10px;padding:20px}.doc-center{margin-top:12px;text-align:center;font-size:17px;font-weight:700}.doc-sep{margin:12px 0;border-top:1px solid #d6d3d1}.doc-table{width:100%;margin-top:12px;border-collapse:collapse;font-size:13px}.doc-table td{padding:6px;border:1px solid #e7e5e4;vertical-align:top}
+.workspace{display:grid;gap:18px}.question-focus{background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:22px}.doc-stage{display:grid;gap:14px}.round-header{background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:18px}
+@media (max-width:1300px){.layout{grid-template-columns:1fr}.progress-card{min-width:0;width:100%}}
+
+/* Global UI refinement: remove empty middle header area and expand case files pane */
+
+.doc-stage{margin-bottom:12px !important;}
+.doc-preview{max-height:none !important; min-height:68vh !important;}
+#doc-body-center{min-height:68vh !important; max-height:none !important;}
+/* Information text should read like question content, not like the round heading */
+.result-item{font-size:16px !important; line-height:1.75 !important; font-weight:400 !important;}
+/* Keep one clear, comfortable question block */
+#question-title{font-size:18px !important; line-height:1.6 !important; font-weight:700 !important;}
+.question-focus{padding-top:2px;}
+
+</style>
+<style>.result-item{font-size:16px!important;line-height:1.75!important;font-weight:400!important}.doc-preview{max-height:none!important;min-height:68vh!important}#doc-body-center{min-height:68vh!important;max-height:none!important}#question-title{font-size:18px!important;line-height:1.6!important}</style>
+
+<style id="ui-safe-fix">
+/* Ensure question area is always visible and interactive */
+#decision-container, .decision-container{
+  display:block !important;
+  min-height:260px;
+}
+
+/* Keep larger case file area */
+.doc-preview{
+  min-height:60vh !important;
+  max-height:none !important;
+}
+
+#doc-body-center{
+  min-height:60vh !important;
+  max-height:none !important;
+}
+
+/* Information text readable but not oversized */
+.result-item{
+  font-size:16px !important;
+  line-height:1.7 !important;
+  font-weight:400 !important;
+}
+</style>
+
+
+<style id="v53-ui-fix">
+.round-header{display:none !important;}
+.workspace{display:flex;flex-direction:column;gap:12px;}
+.doc-stage{margin-bottom:0 !important;}
+#decision-block{margin-top:0 !important;}
+.doc-preview{min-height:68vh !important; max-height:none !important;}
+#doc-body-center{min-height:68vh !important; max-height:none !important;}
+.result-item{font-size:16px !important; line-height:1.7 !important; font-weight:400 !important;}
+</style>
+
+
+<style id="v54-ui-final-fix">
+.workspace{display:grid !important; gap:10px !important;}
+.round-header{display:none !important; height:0 !important; padding:0 !important; margin:0 !important; border:0 !important; overflow:hidden !important;}
+.doc-stage{margin-bottom:0 !important;}
+#decision-block{margin-top:0 !important;}
+.doc-preview{min-height:70vh !important; max-height:none !important;}
+#doc-body-center{min-height:70vh !important; max-height:none !important;}
+.result-item{font-size:16px !important; line-height:1.7 !important; font-weight:400 !important;}
+</style>
+
+
+<style id="v55-ui-fix">
+.round-header{display:none !important; height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; overflow:hidden !important;}
+.doc-stage{margin-bottom:0 !important;}
+#decision-block{margin-top:0 !important;}
+.doc-preview{min-height:70vh !important; max-height:none !important;}
+#doc-body-center{min-height:70vh !important; max-height:none !important;}
+.result-item{font-size:16px !important; line-height:1.7 !important; font-weight:400 !important;}
+</style>
+
+</head>
+<body>
+<div id="app">
+<section id="start-screen">
+<div class="topbar"><div class="container topbar-inner"><div><div class="eyebrow">Rozprawa karna Sim</div><h1>Playtest symulacji</h1></div></div></div>
+<div class="container hero"><div class="card hero-main"><div class="eyebrow">Sygn. akt 1 Ds. 1234/2025</div><div class="title">Pobicie podczas festynu w Biedrusku</div><div class="actions"><button class="btn-primary" id="start-btn">Rozpocznij symulację</button></div></div></div>
+</section>
+
+<section id="game-screen" class="hidden">
+<div class="topbar"><div class="container topbar-inner">
+<div><div class="eyebrow">Rozprawa karna Sim</div><h2 style="font-size:28px;font-weight:800;letter-spacing:-.03em">Sygn. akt 1 Ds. 1234/2025 · Pobicie podczas festynu w Biedrusku</h2><p class="subtle" id="header-subtitle" style="margin-top:6px">Runda 1 z 10</p></div>
+<div class="card progress-card"><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><strong>Postęp symulacji</strong><span class="subtle" id="progress-text">0/7 rund</span></div><div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div><div class="small-grid"><div>Poprawne: <strong id="score-correct">0</strong></div><div>Błędne: <strong id="score-wrong">0</strong></div><div>Rola: <strong id="role-top">Prezes sądu</strong></div><div>Status: <strong id="score-status">W toku</strong></div></div></div>
+</div></div>
+
+<div class="container layout">
+<aside class="stack">
+<div class="card"><div class="panel-header">Akta sprawy</div><div class="panel-body stack" id="docs-list"></div></div>
+<div class="card"><div class="panel-header">Historia czynności</div><div class="panel-body stack" id="history-list"><div class="timeline-item"><span>Sesja rozpoczęta</span><span>—</span></div></div></div>
+</aside>
+
+<main class="workspace">
+<div class="card main-block doc-stage">
+<div class="eyebrow">Podgląd wybranego dokumentu</div>
+<div style="font-size:14px;font-weight:800" id="doc-title-center">—</div>
+<div class="doc-preview"><div class="doc-sheet" id="doc-body-center"></div></div>
+</div>
+<div class="round-header">
+<div class="eyebrow" id="role-label">Rola</div>
+<h3 id="step-title" style="font-size:24px;font-weight:800;letter-spacing:-.02em">Ładowanie…</h3>
+<div class="notice" id="step-notice"></div>
+</div>
+<div class="card main-block" id="decision-block"><div class="eyebrow">Bieżące pytanie</div><div class="question-focus"><h3 id="question-title" style="font-size:22px;font-weight:800;letter-spacing:-.02em">Jaką decyzję podejmujesz?</h3><p class="subtle" id="question-help" style="margin-top:10px"></p><div id="decision-container"></div></div><div class="actions" style="justify-content:space-between;align-items:center;margin-top:18px"><div class="footer-note" style="display:none"></div><div style="display:flex;gap:10px"><button class="btn-secondary" id="back-btn">Wróć do startu</button><button class="btn-secondary" id="prev-btn">Poprzednie</button><button class="btn-primary" id="submit-btn">Zatwierdź</button></div></div><div id="feedback-box" class="feedback hidden"><div class="feedback-title" id="feedback-title"></div><p id="feedback-body"></p></div></div>
+<div class="card main-block hidden" id="final-summary"><div class="eyebrow">Wynik końcowy</div><h3 style="font-size:24px;font-weight:800">Zakończono test wersji symulacji</h3><div class="result-list" id="final-list"></div><div class="actions" style="justify-content:flex-end;margin-top:18px"><button class="btn-secondary" id="restart-btn">Zagraj ponownie</button></div></div>
+</main>
+
+
+</div>
+</section>
+</div>
+
+<script>
+const documents = {
+  akt: {title:'Akt oskarżenia',body:`<div class="doc-form"><div class="doc-title-main"><strong>Akt oskarżenia</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-head center'><strong>AKT OSKARŻENIA</strong></div><div class='doc-p'><strong>Prokuratura Rejonowa Poznań – Stare Miasto w Poznaniu</strong></div><div class='doc-p'>Poznań, dnia <strong>15 lutego 2026 r.</strong></div><div class='doc-p'><strong>Sygn. akt 1 Ds. 1234</strong><strong>/</strong><strong>2025</strong></div><div class='doc-p'>Prokurator Prokuratury Rejonowej Poznań – Stare Miasto w Poznaniu, po przeprowadzeniu dochodzenia w sprawie o czyn z art. 157 § 1 k.k. oraz art. 157 § 2 k.k., na podstawie art. 331 § 1 k.p.k.,</div><div class='doc-p'><strong>oskarża:</strong></div><div class='doc-gap'></div><div class='doc-head'><strong>I. MIŁOSZA </strong><strong>ALFA</strong></div><div class='doc-p'>syna Pawła i Anny Beta,<br>ur. 1 stycznia 2007 r. w Poznaniu, obywatela polskiego<br>ucznia, kawalera, bez osób na utrzymaniu,<br>zam. w Poznaniu przy al. Niepodległości 1, tel. 222-234-45, e-mail:milosz@alfa.pl<br>niekaranego</div><div class='doc-p'><strong>środków zapobiegawczych nie stosowano</strong></div><div class='doc-gap'></div><div class='doc-p'><strong>o to, że:</strong></div><div class='doc-p'>w dniu <strong>25 października 2025 r. w Poznaniu</strong>, podczas festynu miejskiego, działając wspólnie i w porozumieniu z Janem Omega, brał udział w pobiciu Marcina Iks., w ten sposób, że zadawał mu uderzenia pięściami oraz kopał go po ciele, powodując obrażenia w postaci ran tłuczonych głowy skutkujące naruszeniem czynności narządu ciała na okres przekraczający 7 dni,</div><div class='doc-p'><strong>tj. o czyn z art. 157 § 1 k.k.</strong></div><div class='doc-gap'></div><div class='doc-p'>w tym samym miejscu i czasie uderzył Martynę Iks w twarz, powodując u niej stłuczenie nosa skutkujące naruszeniem czynności narządu ciała na okres przekraczający 7 dni,</div><div class='doc-p'><strong>tj. o czyn z art. 157 § </strong><strong>1</strong><strong> k.k.</strong></div><div class='doc-gap'></div><div class='doc-p'>w tym samym miejscu i czasie uderzył Malwinę Iks w twarz, powodując u niej obrażenia w postaci zasinień twarzy skutkujące naruszeniem czynności narządu ciała na okres przekraczający 7 dni,</div><div class='doc-p'><strong>tj. o czyn z art. 157 § </strong><strong>1</strong><strong> k.k.</strong></div><div class='doc-gap'></div><div class='doc-head'><strong>II. JANA </strong><strong>OMEGA</strong></div><div class='doc-p'>syna Marka i Katarzyny Gamma,<br>ur. 3 maja 1999 r. w Poznaniu, zam. w Poznaniu przy Al. Niepodległości 2, tel: 11-234-567, e-mail: jan@omega.pl<br>pracownika fizycznego, zarobki miesięczne około 10000 brutto, kawalera, bezdzietnego, bez osób na utrzymaniu<br>niekaranego</div><div class='doc-p'><strong>środków zapobiegawczych nie stosowano</strong></div><div class='doc-gap'></div><div class='doc-p'><strong>o to, że:</strong></div><div class='doc-p'>w dniu <strong>25 października 2025 r. w Poznaniu</strong>, podczas festynu miejskiego, działając wspólnie i w porozumieniu z Miłoszem K., brał udział w pobiciu Marcina M., w ten sposób, że zadawał mu uderzenia pięściami oraz używał kastetu, zadając nim uderzenia w głowę pokrzywdzonego, powodując rany tłuczone głowy skutkujące naruszeniem czynności narządu ciała na okres przekraczający 7 dni,</div><div class='doc-p'><strong>tj. o czyn z art. 157 § 1 k.k.</strong></div><div class='doc-gap'></div><div class='doc-p'><strong>Na podstawie art. 24</strong><strong> § </strong><strong>1 k.p.k., 28</strong><strong> §</strong><strong> 1 k.p.k., art. 31</strong><strong> §</strong><strong> 1 k.p.k., sprawa podlega rozpoznaniu przez Sąd Rejonowy Poznań-Stare Miasto w Poznaniu II Wydział Karny.</strong></div><div class='doc-gap'></div><div class='doc-head'><strong>UZASADNIENIE</strong></div><div class='doc-p'>Prokuratura Rejonowa w Poznaniu nadzorowała postępowanie przygotowawcze przeciwko Miłoszowi Alfa i Janowi Omega, w toku którego ustalono następujący stan faktyczny.</div><div class='doc-p'>W dniu 25 października 2025 r. odbywał się w Biedusku festyn,  w którym uczestniczyło wiele osób, między innymi: Martyna Iks (19 lat), i jej rodzice – Marcin Iks i Malwina Iks, a także koledzy Miłosz Alfa (18 lat) i Jan Omega (26 lat). Wszyscy spożywali alkohol. Malwina Iks o godzinie 22:00 wezwała Policję, wskazując, że doszło do pobicia jej i jej rodziny.</div><div class='doc-p'>k. 20-22</div><div class='doc-p'>W toku postępowania ustalono, że Miłosz Alfa zaczepił i uderzył Martynę Iksw twarz, powodując u niej stłuczenie nosa. Martyna była wówczas z koleżanką Zofią Ale (19 lat). Martyna Iks wystraszyła się, zadzwoniła po rodziców którzy byli niedaleko. Kiedy rodzice podeszli, Miłosz Alfa i Jan Omega zaatakowali Marcina Iks – Jan Omega mając kastet w dłoni, zaczęli uderzać go po głowie i ciele, przewrócili na ziemię, kopali. Wokół stało dziesięciu ich znajomych, którzy nie angażowali się w pobicie. Malwina Iks, przerażona atakiem na męża, szarpnęła Miłosza Iks. Ten zaś w odwecie uderzył ją w twarz. Kiedy oskarżeni dostrzegli, że z ran na głowie Marcina Iks leje się krew, uciekli. Na miejsce przyjechała Policja, zabrano Martynę Iks i jej rodziców do szpitala.</div><div class='doc-gap'></div><div class='doc-p'>Powyższy stan faktyczny ustalono na podstawie zeznań pokrzywdzonych: Martyny Iks, Marcina Iks, Malwiny Iks, a także świadka Zofii Ale, a także na podstawie notatki służbowej i wyniku badania stanu trzeźwości.</div><div class='doc-gap'></div><div class='doc-p'>Wynik badania Miłosza Alfa wykazał 1,62 mg/l w wydychanym powietrzu przy pierwszym badaniu, 1,60 mg/l w wydychanym powietrzu przy drugim badaniu, 1,58 mg/l w wydychanym powietrzu przy trzecim badaniu i 1,60 mg/l w wydychanym powietrzu przy czwartym badaniu. Wynik badania Jana Omega wykazał 1,12 mg/l w wydychanym powietrzu przy pierwszym badaniu, 1,08 mg/l w wydychanym powietrzu przy drugim badaniu, 1,10 mg/l w wydychanym powietrzu przy trzecim badaniu i 1,1 mg/l w wydychanym powietrzu przy czwartym badaniu.</div><div class='doc-p'>k. 17-19</div><div class='doc-gap'></div><div class='doc-p'>U Martyny Iks i Malwiny Iks stwierdzono uszczerbek na zdrowiu na czas krótszy niż 7 dni, podobnie jak u Malwiny (w postaci siniaków), natomiast rany od kastetu na głowie Marcina Iks stanowiły uszczerbek na zdrowiu na czas dłuższy niż 7 dni i wymagały hospitalizacji.</div><div class='doc-p'>k. 37-43</div><div class='doc-p'>Przesłuchany w charakterze podejrzanego Miłosz Alfa podczas przesłuchania nie przyznał się do zarzucanego mu czynu. Z wyjaśnień wynika, że potwierdza zdarzenie, wskazując wskazywał że był pod wpływem alkoholu i nie do końca wiedział co robi. Oskarżony wyjaśnił, że został sprowokowany przez Martynę Iks – ta miała go zaczepiać i wyzywać od cieniasów.</div><div class='doc-p'>k. 21-24</div><div class='doc-p'>Przesłuchany w charakterze podejrzanego Jan Omega nie przyznał się do winy i wyjaśnił, że to on został zaatakowany przez Martynę i jej znajomych, a jego reakcja była w samoobronie.</div><div class='doc-p'>k. 24-26</div><div class='doc-p'>W ocenie oskarżyciela wersje oskarżonych nie pokrywają się jednak z zeznaniami pokrzywdzonych, a także świadków – w tym zwłaszcza świadka Zofii Ale. Postępowanie podejrzanych świadczy o tym, że rozumieli sytuację, w której się znaleźli, i w sposób korzystny dla siebie starali się budować linię obrony w sposób zaprzeczający zgromadzonemu w sprawie materiałowi dowodowemu.</div><div class='doc-p'>Oceniając zgromadzony w toku postępowania materiał dowodowy stwierdzić należy, że oskarżeni swoim zachowaniem wyczerpali wszystkie znamiona zarzucanych im występków.</div><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-head'><strong>WYKAZ OSÓB PODLEGAJĄCYCH WEZWANIU NA ROZPRAWĘ</strong></div><div class='doc-p'><strong>Oskarżeni:</strong></div><div class='doc-p'>Miłosz Alfa</div><div class='doc-p'>Jan Omega</div><div class='doc-p'><strong>Pokrzywdzeni:</strong></div><div class='doc-p'>Marcin Iks</div><div class='doc-p'>Malwina M. Iks</div><div class='doc-p'>Martyna M. Iks</div><div class='doc-gap'></div><div class='doc-p'><strong>Świadkowie:</strong></div><div class='doc-p'>Zofia Ale</div><div class='doc-p'>asp. Tomasz Nowak — funkcjonariusz Policji</div><div class='doc-gap'></div><div class='doc-head'><strong>WYKAZ DOWODÓW PODLEGAJĄCYCH UJAWNIENIU NA ROZPRAWIE</strong></div><div class='doc-p'>notatka urzędowa Policji (k. 5)</div><div class='doc-p'>protokół badania stanu trzeźwości (k. 12)</div><div class='doc-p'>dane o karalności (k. 8–9)</div><div class='doc-p'>dokumentacja medyczna pokrzywdzonych (k. 40–41)</div><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-p'><strong>Załącznik:</strong></div><div class='doc-p'><strong>- lista </strong><strong>ujawnionych</strong><strong> pokrzywdzonych</strong><strong> z podaniem ich adresów.</strong></div><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-p'><strong>Prokurator</strong><br>Adam Kowalski</div><div class='doc-gap'></div></div></div>`},
+  jan: {title:'Protokół przedstawienia zarzutów Jana Omega',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół przedstawienia zarzutów Jana Omega</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Protokół przesłuchania </strong><strong>podejrzanego</strong></div><div class='doc-gap'></div><div class='doc-p'>Data i godzina: 7 stycznia 2026 r., godz. 9:30</div><div class='doc-p'>Imię i nazwisko podejrzanego: Jan Omega</div><div class='doc-p'>Miejsce czynności: Komisariat Policji w Poznaniu</div><div class='doc-p'>Podstawa prawna:  art. 175 § 1 k.p.k.</div><div class='doc-p'>Dokonujący czynność: sierż. Anna Kowalska</div><div class='doc-p'>bez udziału osób uczestniczących w czynności, przebiegu nie utrwalono za pomocą urządzenia rejestrującego obraz/dźwięk</div><div class='doc-p'>Tożsamość osoby przesłuchiwanej ustalono na podstawie: dowód osobisty numer 00010, wydany przez Prezydenta Miasta Poznania</div><div class='doc-p'>Podejrzany podał następujące dane osobowe:</div><div class='doc-p'>imię, nazwisko, nazwisko rodowe (ewentualnie pseudonim): Jan Omega, Omega, p. Kastet</div><div class='doc-p'>imiona rodziców i nazwisko rodowe matki: Iwona, Cyprian, Zeta</div><div class='doc-p'>data i miejsce urodzenia: ur. 3 maja 1999 r.</div><div class='doc-p'>zajęcie: pracownik budowlany</div><div class='doc-p'>obywatelstwo: polskie</div><div class='doc-p'>miejsce zameldowania na pobyt stały: Poznań, Al. Niepodległości 2</div><div class='doc-p'>wykształcenie: średnie</div><div class='doc-p'>stan cywilny: kawaler</div><div class='doc-p'>liczba dzieci: 0</div><div class='doc-p'>liczba osób pozostających na utrzymaniu: 0</div><div class='doc-p'>zawód wyuczony: murarz</div><div class='doc-p'>miejsce pracy: firma remontowa JAN-BUD</div><div class='doc-p'>uposażenie lub zarobki miesięczne brutto wraz z dodatkiem i premią – rodzaj przedsiębiorstwa oraz obrót: 10000 brutto/miesięcznie</div><div class='doc-p'>stan majątkowy (w tym majątek nieruchomy, ruchomy o większej wartości, u rolników inwentarz żywy i martwy): mieszkanie</div><div class='doc-p'>służba wojskowa i przynależność do Wojskowej Komendy Uzupełnień: nie dotyczy</div><div class='doc-p'>poprzednia karalność i dane, co do odbycia kary: brak</div><div class='doc-p'>stan zdrowia (wady psychiczne i fizyczne, ułomności itp. oraz ewentualne dowody na ich potwierdzenie): dobry</div><div class='doc-p'>stosunek do pokrzywdzonego: obcy</div><div class='doc-p'>Podejrzanego(ą) przed pierwszym przesłuchaniem pouczono o uprawnieniach i obowiązkach zawartych w  „Pouczeniu podejrzanego o uprawnieniach i obowiązkach”.</div><div class='doc-gap'></div><div class='doc-p'>Pouczenie to otrzymałem(am) na piśmie.</div><div class='doc-p'>Podejrzany(a) pouczony(a) na podstawie art. 313 § 3 k.p.k. o prawie żądania, do czasu zawiadomienia o terminie zaznajomienia z materiałami postępowania przygotowawczego podania ustnie podstaw zarzutów, a także sporządzenia uzasadnienia postanowienia na piśmie i doręczenia mu oraz ustanowionemu obrońcy w terminie 14 dni oświadczył(a) że:</div><div class='doc-p'>X nie zgłasza żądania,</div><div class='doc-gap'></div><div class='doc-p'>Informacja o treści zarzutu(ów)/treść wyjaśnień:</div><div class='doc-p'>w dniu 25 października 2025 r. w Poznaniu, podczas festynu miejskiego, działając wspólnie i w porozumieniu z Miłoszem K., brał udział w pobiciu Marcina M., w ten sposób, że zadawał mu uderzenia pięściami oraz używał kastetu, zadając nim uderzenia w głowę pokrzywdzonego, powodując rany tłuczone głowy skutkujące naruszeniem czynności narządu ciała na okres przekraczający 7 dni,</div><div class='doc-p'>tj. o czyn z art. 157 § 1 k.k.</div><div class='doc-gap'></div><div class='doc-p'>Treść wyjaśnień: Nie przyznaję się do winy. Byliśmy tam i to Martyna nas zaatakowała. Najpierw słownie, że Miłosz to cienias bo nie ma kasy, a później kopnęła go i napluła na buta. Miłosz nie wytrzymał i ją walnął, trochę za mocno, fakt. Zaraz przybiegł jej ojciec, dawny zapaśnik MMA, a ten co lubi się naparzać. Wtedy się zaczął kocioł. Tak nas walił, że nawet kastet nie pomógł. Dopiero przestał, jak przyjechała policja.</div><div class='doc-gap'></div><div class='doc-p'>Omówienie skreśleń oraz poprawek i uzupełnień poczynionych w protokole: brak</div><div class='doc-p'>Zgłoszone przez osoby uczestniczące w czynności  zarzuty, co do treści protokołu oraz oświadczenie policjanta: brak</div><div class='doc-gap'></div><div class='doc-p'>Czynność zakończono: 7 stycznia 2026 r., godz. 10:15</div><div class='doc-gap'></div><div class='doc-p'>Podpisy osób uczestniczących w czynności: <em>Mi</em><em>ł</em><em>osz Alfa, Anna Kowalska</em></div></div></div>`},
+  milosz: {title:'Protokół przedstawienia zarzutów Miłosza Alfa',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół przedstawienia zarzutów Miłosza Alfa</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Protokół przesłuchania </strong><strong>podejrzanego</strong></div><div class='doc-gap'></div><div class='doc-p'>Data i godzina: 21 grudnia 2025 r., godz. 9:30</div><div class='doc-p'>Imię i nazwisko podejrzanego: Miłosz Alfa</div><div class='doc-p'>Miejsce czynności: Komisariat Policji w Poznaniu</div><div class='doc-p'>Podstawa prawna:  art. 175 § 1 k.p.k.</div><div class='doc-p'>Dokonujący czynność: sierż. Anna Kowalska</div><div class='doc-p'>bez udziału osób uczestniczących w czynności, przebiegu nie utrwalono za pomocą urządzenia rejestrującego obraz/dźwięk</div><div class='doc-p'>Tożsamość osoby przesłuchiwanej ustalono na podstawie: dowód osobisty numer 00009, wydany przez Prezydenta Miasta Poznania</div><div class='doc-p'>Podejrzany podał następujące dane osobowe:</div><div class='doc-p'>imię, nazwisko, nazwisko rodowe (ewentualnie pseudonim): Miłosz Alfa, Alfa, p. Gruby</div><div class='doc-p'>imiona rodziców i nazwisko rodowe matki: Anna, Krzysztof, Delta</div><div class='doc-p'>data i miejsce urodzenia: ur. 1 stycznia 2007 r.</div><div class='doc-p'>zajęcie: uczeń w liceum</div><div class='doc-p'>obywatelstwo: polskie</div><div class='doc-p'>miejsce zameldowania na pobyt stały: Poznań, Al. Niepodległości 1</div><div class='doc-p'>wykształcenie: podstawowe</div><div class='doc-p'>stan cywilny: kawaler</div><div class='doc-p'>liczba dzieci: 0</div><div class='doc-p'>liczba osób pozostających na utrzymaniu: 0</div><div class='doc-p'>zawód wyuczony: brak</div><div class='doc-p'>miejsce nauki: Liceum nr 500 w Poznaniu</div><div class='doc-p'>uposażenie lub zarobki miesięczne brutto wraz z dodatkiem i premią – rodzaj przedsiębiorstwa oraz obrót: brak</div><div class='doc-p'>stan majątkowy (w tym majątek nieruchomy, ruchomy o większej wartości, u rolników inwentarz żywy i martwy): nie posiada</div><div class='doc-p'>służba wojskowa i przynależność do Wojskowej Komendy Uzupełnień: nie dotyczy</div><div class='doc-p'>poprzednia karalność i dane, co do odbycia kary: brak</div><div class='doc-p'>stan zdrowia (wady psychiczne i fizyczne, ułomności itp. oraz ewentualne dowody na ich potwierdzenie): dobry</div><div class='doc-p'>stosunek do pokrzywdzonego: obcy</div><div class='doc-p'>Podejrzanego(ą) przed pierwszym przesłuchaniem pouczono o uprawnieniach i obowiązkach zawartych w  „Pouczeniu podejrzanego o uprawnieniach i obowiązkach”.</div><div class='doc-gap'></div><div class='doc-p'>Pouczenie to otrzymałem(am) na piśmie.</div><div class='doc-p'>Podejrzany(a) pouczony(a) na podstawie art. 313 § 3 k.p.k. o prawie żądania, do czasu zawiadomienia o terminie zaznajomienia z materiałami postępowania przygotowawczego podania ustnie podstaw zarzutów, a także sporządzenia uzasadnienia postanowienia na piśmie i doręczenia mu oraz ustanowionemu obrońcy w terminie 14 dni oświadczył(a) że:</div><div class='doc-p'>X nie zgłasza żądania,</div><div class='doc-gap'></div><div class='doc-p'>Informacja o treści zarzutu(ów)/treść wyjaśnień:</div><div class='doc-p'>1)	w dniu 25 października 2025 r. w Poznaniu, podczas festynu miejskiego, działając wspólnie i w porozumieniu z Janem Omega, brał udział w pobiciu Marcina Iks., w ten sposób, że zadawał mu uderzenia pięściami oraz kopał go po ciele, powodując obrażenia w postaci ran tłuczonych głowy skutkujące naruszeniem czynności narządu ciała na okres przekraczający 7 dni,</div><div class='doc-p'>tj. o czyn z art. 157 § 1 k.k.</div><div class='doc-p'>2)	w tym samym miejscu i czasie uderzył Martynę Iks w twarz, powodując u niej stłuczenie nosa skutkujące naruszeniem czynności narządu ciała na okres nieprzekraczający 7 dni,</div><div class='doc-p'>tj. o czyn z art. 157 § 1 k.k.</div><div class='doc-p'>3)	w tym samym miejscu i czasie uderzył Malwinę Iks w twarz, powodując u niej obrażenia w postaci zasinień twarzy skutkujące naruszeniem czynności narządu ciała na okres nieprzekraczający 7 dni,</div><div class='doc-p'>tj. o czyn z art. 157 § 1 k.k.</div><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-p'>Treść wyjaśnień: Nie przyznaję się do zarzucanego mi czynu. Faktycznie, byliśmy wtedy z Jankiem na festynie. Zobaczyliśmy tę Martynę, z jakąś dziewczyną. Nie znałem tej drugiej. Byłem już wtedy mocno pijany i nie wiedziałem co robię. Martyna coś mi pokazywała, a jak podszedłem to mówiła że jestem cienias bo mam głupi tatuaż. Robiła taką głupią minę, że jej walnąłem. Za chwilę podszedł jej ojciec i rzucił się na mnie i Janka. To jest stary zapaśnik MMA i tak walił, że Janek wyciągnął kastet. Gdzieś się wplątała jeszcze matka Martyny i chyba dostała, ale nie wiem czy ode mnie i czy mocno.</div><div class='doc-gap'></div><div class='doc-p'>Omówienie skreśleń oraz poprawek i uzupełnień poczynionych w protokole: brak</div><div class='doc-p'>Zgłoszone przez osoby uczestniczące w czynności  zarzuty, co do treści protokołu oraz oświadczenie policjanta: brak</div><div class='doc-gap'></div><div class='doc-p'>Czynność zakończono: 21 grudnia 2025 r., godz. 10:15</div><div class='doc-gap'></div><div class='doc-p'>Podpisy osób uczestniczących w czynności: <em>Mi</em><em>ł</em><em>osz Alfa, Anna Kowalska</em></div><div class='doc-gap'></div></div></div>`},
+  notatka: {title:'Notatka urzędowa',body:`<div class="doc-form"><div class="doc-title-main"><strong>Notatka urzędowa</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-head center'><strong>NOTATKA URZĘDOWA</strong></div><div class='doc-p'><strong>Komenda Miejska Policji w Poznaniu</strong></div><div class='doc-p'>Poznań, dnia <strong>25 października 2025 r.</strong></div><div class='doc-gap'></div><div class='doc-head'><strong>NOTATKA URZĘDOWA</strong></div><div class='doc-p'>sporządzona przez:<br>asp. <strong>Tomasza Nowaka</strong></div><div class='doc-gap'></div><div class='doc-p'>W dniu <strong>25 października 2025 r.</strong> około godziny <strong>22:00</strong> dyżurny Komendy Miejskiej Policji w Poznaniu skierował patrol Policji na teren festynu miejskiego w Poznaniu po zgłoszeniu telefonicznym dokonanym przez <strong>Martynę</strong><strong> </strong><strong>Iks</strong><strong>.</strong></div><div class='doc-p'>Zgłaszająca podała, że doszło do pobicia jej męża oraz córki przez znane jej osoby.</div><div class='doc-p'>Po przybyciu na miejsce funkcjonariusze zastali:</div><div class='doc-p'><strong>Marcina </strong><strong>Iks</strong> z widocznymi obrażeniami głowy oraz śladami krwi na odzieży</div><div class='doc-p'><strong>Martynę </strong><strong>Iks</strong> z opuchlizną nosa</div><div class='doc-p'><strong>Malwinę </strong><strong>Iks</strong> z zasinieniem twarzy</div><div class='doc-p'>Osoby te wskazały jako sprawców:</div><div class='doc-p'><strong>Miłosza </strong><strong>Alfa</strong><br><strong>Jana</strong><strong> Omega</strong></div><div class='doc-p'>Na miejsce wezwano zespół ratownictwa medycznego, który przewiózł pokrzywdzonych do szpitala.</div><div class='doc-gap'></div><div class='doc-p'><strong>sporządził</strong></div><div class='doc-p'>asp.  Tomasz Nowak</div></div></div>`},
+  marcin: {title:'Protokół przesłuchania pokrzywdzonego Marcina Iks',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół przesłuchania pokrzywdzonego Marcina Iks</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-gap'></div><div class='doc-p center'><strong>Protokół przesłuchania świadka</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Data i godzina:</span> <span class='doc-kv-val'>19 grudnia 2025 r., godz. 9:00</span></div><div class='doc-kv'><span class='doc-kv-key'>Imię i nazwisko osoby przesłuchiwanej:</span> <span class='doc-kv-val'>Marcin Iks</span></div><div class='doc-kv'><span class='doc-kv-key'>Miejsce czynności:</span> <span class='doc-kv-val'>Komisariat Policji w Poznaniu</span></div><div class='doc-kv'><span class='doc-kv-key'>Podstawa prawna:</span> <span class='doc-kv-val'>art. 177 § 1 k.p.k.</span></div><div class='doc-kv'><span class='doc-kv-key'>Dokonujący czynność:</span> <span class='doc-kv-val'>sierż. Anna Kowalska</span></div><div class='doc-p'>bez udziału osób uczestniczących w czynności, przebiegu nie utrwalono za pomocą urządzenia rejestrującego obraz/dźwięk</div><div class='doc-kv'><span class='doc-kv-key'>Tożsamość osoby przesłuchiwanej ustalono na podstawie:</span> <span class='doc-kv-val'>dowód osobisty numer 00002, wydany przez Prezydenta Miasta Poznania</span></div><div class='doc-head'>Oświadczenie osoby przesłuchiwanej:</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków powyżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o możliwości zastosowania środków przewidzianych  w przepisach o postępowaniu w sprawach nieletnich  za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków poniżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za wydanie fałszywej opinii (art. 233 § 4 k.k.) – dotyczy biegłego</div><div class='doc-gap'></div><div class='doc-p'>Pokrzywdzonemu wręczono – jeżeli wcześniej tego nie uczyniono – pisemne  „Pouczenie o uprawnieniach i obowiązkach pokrzywdzonego w postępowaniu karnym”</div><div class='doc-gap'></div><div class='doc-head'>Świadek podał następujące dane osobowe:</div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>imię i nazwisko, imię ojca: Marcin Iks, Zenon</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>data i miejsce urodzenia: 1.03.1985</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>zajęcie: sprzedawca</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>karalność za fałszywe zeznanie lub oskarżenie: nie</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>4.</span><span class='doc-list-text'>stosunek świadka/biegłego* do stron: obca</span></div></div><div class='doc-p'>Dane adresowe osoby przesłuchiwanej zamieszczono w załączniku nr 1 do protokołu.</div><div class='doc-gap'></div><div class='doc-p'>Osobie przesłuchiwanej zgodnie z art. 171 k.p.k. umożliwiono swobodne wypowiedzenie się w granicach określonych celem czynności, a następnie zadano pytania.</div><div class='doc-gap'></div><div class='doc-p'>Świadka uprzedzono o treści art. 182 k.p.k.</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Treść zeznania:</span> <span class='doc-kv-val'>Byliśmy całą rodziną na festynie. Córka poszła z koleżanką po piwo, ja zostałem z żoną. Córka zadzwoniła i powiedziała, że Miłosz uderzył ją w nos. Pobiegłem jej pomóc. Miłosz stał przy Matynie z kolegą, Janem. Obu znam. Mają złą sławę, Ludzie mówią, że piją, ćpają i są agresywni. Kiedy mnie zobaczyli, ruszyli na mnie i zaczęli bić. Jan uderzał kastetem. Bili dopóki nie przyjechała Policja.</span></div><div class='doc-p'>Omówienie skreśleń i poprawek oraz uzupełnień poczynionych w protokole: brak</div><div class='doc-kv'><span class='doc-kv-key'>Protokół podpisali:</span> <span class='doc-kv-val'>Anna Kowalska, Marcin  Iks</span></div><div class='doc-gap'></div></div></div>`},
+  malwina: {title:'Protokół przesłuchania pokrzywdzonej Malwiny Iks',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół przesłuchania pokrzywdzonej Malwiny Iks</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Protokół przesłuchania świadka</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Data i godzina:</span> <span class='doc-kv-val'>19 grudnia 2025 r., godz. 9:30</span></div><div class='doc-kv'><span class='doc-kv-key'>Imię i nazwisko osoby przesłuchiwanej:</span> <span class='doc-kv-val'>Malwina Iks</span></div><div class='doc-kv'><span class='doc-kv-key'>Miejsce czynności:</span> <span class='doc-kv-val'>Komisariat Policji w Poznaniu</span></div><div class='doc-kv'><span class='doc-kv-key'>Podstawa prawna:</span> <span class='doc-kv-val'>art. 177 § 1  k.p.k.</span></div><div class='doc-kv'><span class='doc-kv-key'>Dokonujący czynność:</span> <span class='doc-kv-val'>sierż. Anna Kowalska</span></div><div class='doc-p'>bez udziału osób uczestniczących w czynności, przebiegu nie utrwalono za pomocą urządzenia rejestrującego obraz/dźwięk</div><div class='doc-kv'><span class='doc-kv-key'>Tożsamość osoby przesłuchiwanej ustalono na podstawie:</span> <span class='doc-kv-val'>dowód osobisty numer 00008, wydany przez Prezydenta Miasta Poznania</span></div><div class='doc-head'>Oświadczenie osoby przesłuchiwanej:</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków powyżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o możliwości zastosowania środków przewidzianych  w przepisach o postępowaniu w sprawach nieletnich  za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków poniżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za wydanie fałszywej opinii (art. 233 § 4 k.k.) – dotyczy biegłego</div><div class='doc-gap'></div><div class='doc-p'>Pokrzywdzonemu wręczono – jeżeli wcześniej tego nie uczyniono – pisemne  „Pouczenie o uprawnieniach i obowiązkach pokrzywdzonego w postępowaniu karnym”</div><div class='doc-gap'></div><div class='doc-head'>Świadek podał następujące dane osobowe:</div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>imię i nazwisko, imię ojca: Malwina Iks, Marian</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>data i miejsce urodzenia: 12.04.1985</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>zajęcie: pomoc kuchenna w szkole</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>karalność za fałszywe zeznanie lub oskarżenie: nie</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>4.</span><span class='doc-list-text'>stosunek świadka/biegłego* do stron: obca</span></div></div><div class='doc-p'>Dane adresowe osoby przesłuchiwanej zamieszczono w załączniku nr 1 do protokołu.</div><div class='doc-gap'></div><div class='doc-p'>Osobie przesłuchiwanej zgodnie z art. 171 k.p.k. umożliwiono swobodne wypowiedzenie się w granicach określonych celem czynności, a następnie zadano pytania.</div><div class='doc-gap'></div><div class='doc-p'>Świadka uprzedzono o treści art. 182 k.p.k.</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Treść zeznania:</span> <span class='doc-kv-val'>Byliśmy z mężem i córką na festynie. Córka poszła z koleżanką po piwo, ja zostałam z mężem. Córka zadzwoniła do męża i powiedziała, że Miłosz uderzył ją w nos. Ten Miłosz to ponoć zła krew. Mąż pobiegł pomóc córce, ja za nim. Miłosz stał przy Matynie z kolegą, Janem. Obu znam. Jak zobaczyli męża, zaczęli go bić. Jan uderzał kastetem. Bili dopóki nie przyjechała Policja. Ja chciałam tego z kastetem odciągnąć od męża i wtedy ten drugi, Miłosz, walnął mnie w twarz.</span></div><div class='doc-gap'></div><div class='doc-p'>Omówienie skreśleń i poprawek oraz uzupełnień poczynionych w protokole: brak</div><div class='doc-kv'><span class='doc-kv-key'>Protokół podpisali:</span> <span class='doc-kv-val'>Anna Kowalska, Malwina  Iks</span></div></div></div>`},
+  martyna: {title:'Protokół przesłuchania pokrzywdzonej Martyny Iks',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół przesłuchania pokrzywdzonej Martyny Iks</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-gap'></div><div class='doc-p center'><strong>Protokół przesłuchania świadka</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Data i godzina:</span> <span class='doc-kv-val'>19 grudnia 2025 r., godz. 9:48</span></div><div class='doc-kv'><span class='doc-kv-key'>Imię i nazwisko osoby przesłuchiwanej:</span> <span class='doc-kv-val'>Martyna Iks</span></div><div class='doc-kv'><span class='doc-kv-key'>Miejsce czynności:</span> <span class='doc-kv-val'>Komisariat Policji w Poznaniu</span></div><div class='doc-kv'><span class='doc-kv-key'>Podstawa prawna:</span> <span class='doc-kv-val'>art. 177 § 1 k.p.k.</span></div><div class='doc-kv'><span class='doc-kv-key'>Dokonujący czynność:</span> <span class='doc-kv-val'>sierż. Anna Kowalska</span></div><div class='doc-p'>bez udziału osób uczestniczących w czynności, przebiegu nie utrwalono za pomocą urządzenia rejestrującego obraz/dźwięk</div><div class='doc-kv'><span class='doc-kv-key'>Tożsamość osoby przesłuchiwanej ustalono na podstawie:</span> <span class='doc-kv-val'>dowód osobisty numer 00003, wydany przez Prezydenta Miasta Poznania</span></div><div class='doc-head'>Oświadczenie osoby przesłuchiwanej:</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków powyżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o możliwości zastosowania środków przewidzianych  w przepisach o postępowaniu w sprawach nieletnich  za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków poniżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za wydanie fałszywej opinii (art. 233 § 4 k.k.) – dotyczy biegłego</div><div class='doc-gap'></div><div class='doc-p'>Pokrzywdzonemu wręczono – jeżeli wcześniej tego nie uczyniono – pisemne  „Pouczenie o uprawnieniach i obowiązkach pokrzywdzonego w postępowaniu karnym”</div><div class='doc-gap'></div><div class='doc-head'>Świadek podał następujące dane osobowe:</div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>imię i nazwisko, imię ojca: Martyna Iks, Marcin</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>data i miejsce urodzenia: 11.03.2005</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>zajęcie: influencerka internetowa</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>karalność za fałszywe zeznanie lub oskarżenie: nie</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>4.</span><span class='doc-list-text'>stosunek świadka/biegłego* do stron: obca</span></div></div><div class='doc-p'>Dane adresowe osoby przesłuchiwanej zamieszczono w załączniku nr 1 do protokołu.</div><div class='doc-gap'></div><div class='doc-p'>Osobie przesłuchiwanej zgodnie z art. 171 k.p.k. umożliwiono swobodne wypowiedzenie się w granicach określonych celem czynności, a następnie zadano pytania.</div><div class='doc-gap'></div><div class='doc-p'>Świadka uprzedzono o treści art. 182 k.p.k.</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Treść zeznania:</span> <span class='doc-kv-val'>Byliśmy z rodzicami i koleżanką, Zosią, na festynie. Ja i Zosia poszłyśmy po piwo. Wtedy zobaczyli nas Miłosz i Jan. Coś zaczęli na nas pokazywać i się śmiać, wyglądali na pijanych. Odwróciłyśmy się od nich, i następne co pamiętam to cios od Miłosza w nos. Wystraszyłam się i zadzwoniłam po tatę. Tamci na niego czekali i jak przyszedł, rzucili się na niego, ten Janek nawet kastet wyjął i nim uderzał. Zadzwoniłam po Poljcę i dopiero jak przyjechali to przestali bić tatę. Nawet matkę uderzyli, jak chciała ich powstrzymać. Wszyscy to widzieli, z 10 osób, ale nikt nie reagował.</span></div><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-p'>Omówienie skreśleń i poprawek oraz uzupełnień poczynionych w protokole: brak</div><div class='doc-kv'><span class='doc-kv-key'>Protokół podpisali:</span> <span class='doc-kv-val'>Anna Kowalska, Martyna  Iks</span></div><div class='doc-gap'></div></div></div>`},
+  zofia: {title:'Protokół przesłuchania świadka Zofii Ale',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół przesłuchania świadka Zofii Ale</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Protokół przesłuchania świadka</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Data i godzina:</span> <span class='doc-kv-val'>20 grudnia 2025 r., godz. 13:24</span></div><div class='doc-kv'><span class='doc-kv-key'>Imię i nazwisko osoby przesłuchiwanej:</span> <span class='doc-kv-val'>Zofia Ale</span></div><div class='doc-kv'><span class='doc-kv-key'>Miejsce czynności:</span> <span class='doc-kv-val'>Komisariat Policji w Poznaniu</span></div><div class='doc-kv'><span class='doc-kv-key'>Podstawa prawna:</span> <span class='doc-kv-val'>art. 177 § 1 k.p.k.</span></div><div class='doc-kv'><span class='doc-kv-key'>Dokonujący czynność:</span> <span class='doc-kv-val'>sierż. Anna Kowalska</span></div><div class='doc-p'>bez udziału osób uczestniczących w czynności, przebiegu nie utrwalono za pomocą urządzenia rejestrującego obraz/dźwięk</div><div class='doc-kv'><span class='doc-kv-key'>Tożsamość osoby przesłuchiwanej ustalono na podstawie:</span> <span class='doc-kv-val'>dowód osobisty numer 00001, wydany przez Prezydenta Miasta Poznania</span></div><div class='doc-head'>Oświadczenie osoby przesłuchiwanej:</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków powyżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o możliwości zastosowania środków przewidzianych  w przepisach o postępowaniu w sprawach nieletnich  za zeznanie nieprawdy lub zatajenie prawdy (art. 233 § 1 k.k.) i za zeznanie nieprawdy lub zatajenie prawdy z obawy przed odpowiedzialnością karną grożącą mi samemu(ej) lub moim najbliższym (art. 233 § 1a k.k.) – dotyczy świadków poniżej 17 lat</div><div class='doc-p'>X zostałem(am) uprzedzony(a) o odpowiedzialności karnej za wydanie fałszywej opinii (art. 233 § 4 k.k.) – dotyczy biegłego</div><div class='doc-gap'></div><div class='doc-p'>Świadkowi wręczono – jeżeli wcześniej tego nie uczyniono – pisemne  „Pouczenie o uprawnieniach i obowiązkach świadka w postępowaniu karnym”</div><div class='doc-gap'></div><div class='doc-head'>Świadek podał następujące dane osobowe:</div><div class='doc-gap'></div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>imię i nazwisko, imię ojca Zofia Ale, Adam</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>data i miejsce urodzenia: 14.02.2006</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>zajęcie: studentka</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>4.</span><span class='doc-list-text'>karalność za fałszywe zeznanie lub oskarżenie: brak</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>5.</span><span class='doc-list-text'>stosunek świadka/biegłego* do stron: obca</span></div></div><div class='doc-gap'></div><div class='doc-p'>Dane adresowe osoby przesłuchiwanej zamieszczono w załączniku nr 1 do protokołu.</div><div class='doc-gap'></div><div class='doc-p'>Osobie przesłuchiwanej zgodnie z art. 171 k.p.k. umożliwiono swobodne wypowiedzenie się w granicach określonych celem czynności, a następnie zadano pytania.</div><div class='doc-gap'></div><div class='doc-p'>Świadka uprzedzono o treści art. 182 k.p.k.</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Treść zeznania:</span> <span class='doc-kv-val'>Szłam z Martyną Iks podczas festynu, piłyśmy piwo. Podeszli do nas Miłosz Alfa i Jan Omega. Byli pijani. Coś mówili w kierunku Martyny, byli agresywni. Martyna ich ignorowała. Chciałyśmy odejść i wtedy Martyna dostała od Miłosza pięścią w nos. Wystraszyłyśmy się i zadzwoniłyśmy do rodziców Martyny. Kiedy Miłosz i Jan ich zobaczyli, rzucili się na ojca Martyny. Byli bardzo agresywni, Jan miał kastet i nim uderzał Marcina w głowę. Kiedy matka Martyny chciała ich odciągnąć od męża, Miłosz uderzył ją w twarz. Na szczęście szybko przyjechała Policja i się to skończyło. Policję wezwała Martyna. Znałam sprawców. Od zawsze byli dziwni i dużo pili.</span></div><div class='doc-gap'></div><div class='doc-p'>Omówienie skreśleń i poprawek oraz uzupełnień poczynionych w protokole: brak</div><div class='doc-kv'><span class='doc-kv-key'>Protokół podpisali:</span> <span class='doc-kv-val'>Anna Kowalska, Martyna  Iks</span></div><div class='doc-gap'></div></div></div>`},
+  badanie_milosz: {title:'Protokół badania stanu trzeźwości analizatorem wydechu Miłosz Alfa',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół badania stanu trzeźwości analizatorem wydechu Miłosz Alfa</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Protokół badania stanu trzeźwości analizatorem wydechu</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Osoba przeprowadzająca badanie:</span> <span class='doc-kv-val'>mł. asp. Irek Nowak</span></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Działając na podstawie:</span> <span class='doc-kv-val'>art. 47 ust. 1 ustawy z dnia 26 października 1982 r. o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi (Dz.U. z 2016 r., poz. 487)</span></div><div class='doc-gap'></div><div class='doc-head'><strong>Dane osoby badanej:</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Imię i nazwisko:</span> <span class='doc-kv-val'>Miłosz Alfa</span></div><div class='doc-kv'><span class='doc-kv-key'>Wiek:</span> <span class='doc-kv-val'>18</span></div><div class='doc-kv'><span class='doc-kv-key'>Płeć:</span> <span class='doc-kv-val'>mężczyzna</span></div><div class='doc-p'>Wzrost i masa ciała (na podstawie oświadczenia osoby badanej, jeśli złożenie jest możliwe): 168cm, 70</div><div class='doc-kv'><span class='doc-kv-key'>Informacja o chorobach:</span> <span class='doc-kv-val'>nie choruje</span></div><div class='doc-gap'></div><div class='doc-p'>Badanie stanu trzeźwości przeprowadzono analizatorem wydechu: Alkometr nr 111/222</div><div class='doc-head'>Tabela pomiarów zawartości alkoholu w wydychanym powietrzu:</div><table class='doc-table'><tr><td>Lp.</td><td>Pomiar</td><td>Data pomiaru</td><td>Godz. i min. pomiaru</td><td>Wynik pomiaru (cyfrowo w jednostce, w jakiej jest wyrażony lub opisowo)</td><td>Miejsce wykonywania badania</td></tr><tr><td>1</td><td>Pierwszy pomiar</td><td>25 października 2025 r.</td><td>22:34</td><td>1,62 mg/l</td><td>Radiowóz</td></tr><tr><td>2</td><td>Drugi pomiar</td><td>25 października 2025 r.</td><td>22:45</td><td>1,60 mg/l</td><td>Radiowóz</td></tr><tr><td>3</td><td>Trzeci pomiar</td><td>25 października 2025 r.</td><td>22:58</td><td>1,58 mg/l</td><td>Radiowóz</td></tr><tr><td>4</td><td>Czwarty pomiar</td><td>25 października 2025 r.</td><td>23:13</td><td>1,60 mg/l</td><td>Radiowóz</td></tr></table><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Czynności dokonano w związku z:</span> <span class='doc-kv-val'>wezwanie w sprawie pobicia</span></div><div class='doc-gap'></div><div class='doc-p'>Badany świadczył, że w ciągu ostatnich 72 godzin spożywał napój alkoholowy: tak</div><div class='doc-p'>Badanie stanu trzeźwości zostało przeprowadzone w obecności: mł. asp. Dariusz Miś</div><div class='doc-kv'><span class='doc-kv-key'>Uwagi:</span> <span class='doc-kv-val'>brak</span></div><div class='doc-head'>Badany:</div><div class='doc-p'>Żąda/<span style='text-decoration:underline'>nie żąda</span> badania analizatorem wydechu dokonującym pomiaru metodą spektrometrio w podczerwieni</div><div class='doc-p'>Żąda/<span style='text-decoration:underline'>nie żąda</span> przeprowadzenia badania krwi</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Podpis osób uczestniczących w czynności:</span> <span class='doc-kv-val'>Dariusz Miś, Miłosz Alfa, Irek Nowak</span></div><div class='doc-gap'></div></div></div>`},
+  badanie_jan: {title:'Protokół badania stanu trzeźwości analizatorem wydechu Jan Omega',body:`<div class="doc-form"><div class="doc-title-main"><strong>Protokół badania stanu trzeźwości analizatorem wydechu Jan Omega</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Protokół badania stanu trzeźwości analizatorem wydechu</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Osoba przeprowadzająca badanie:</span> <span class='doc-kv-val'>mł. asp. Irek Nowak</span></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Działając na podstawie:</span> <span class='doc-kv-val'>art. 47 ust. 1 ustawy z dnia 26 października 1982 r. o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi (Dz.U. z 2016 r., poz. 487)</span></div><div class='doc-gap'></div><div class='doc-head'><strong>Dane osoby badanej:</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Imię i nazwisko:</span> <span class='doc-kv-val'>Jan Omega</span></div><div class='doc-kv'><span class='doc-kv-key'>Wiek:</span> <span class='doc-kv-val'>27</span></div><div class='doc-kv'><span class='doc-kv-key'>Płeć:</span> <span class='doc-kv-val'>mężczyzna</span></div><div class='doc-p'>Wzrost i masa ciała (na podstawie oświadczenia osoby badanej, jeśli złożenie jest możliwe): 173cm, 68</div><div class='doc-kv'><span class='doc-kv-key'>Informacja o chorobach:</span> <span class='doc-kv-val'>nie choruje</span></div><div class='doc-gap'></div><div class='doc-p'>Badanie stanu trzeźwości przeprowadzono analizatorem wydechu: Alkometr nr 112/223</div><div class='doc-head'>Tabela pomiarów zawartości alkoholu w wydychanym powietrzu:</div><table class='doc-table'><tr><td>Lp.</td><td>Pomiar</td><td>Data pomiaru</td><td>Godz. i min. pomiaru</td><td>Wynik pomiaru (cyfrowo w jednostce, w jakiej jest wyrażony lub opisowo)</td><td>Miejsce wykonywania badania</td></tr><tr><td>1</td><td>Pierwszy pomiar</td><td>25 października 2025 r.</td><td>22:31</td><td>1,12 mg/l</td><td>Radiowóz</td></tr><tr><td>2</td><td>Drugi pomiar</td><td>25 października 2025 r.</td><td>22:40</td><td>1,08 mg/l</td><td>Radiowóz</td></tr><tr><td>3</td><td>Trzeci pomiar</td><td>25 października 2025 r.</td><td>22:50</td><td>1,10 mg/l</td><td>Radiowóz</td></tr><tr><td>4</td><td>Czwarty pomiar</td><td>25 października 2025 r.</td><td>23:06</td><td>1,1 mg/l</td><td>Radiowóz</td></tr></table><div class='doc-gap'></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Czynności dokonano w związku z:</span> <span class='doc-kv-val'>wezwanie w sprawie pobicia</span></div><div class='doc-gap'></div><div class='doc-p'>Badany świadczył, że w ciągu ostatnich 72 godzin spożywał napój alkoholowy: tak</div><div class='doc-p'>Badanie stanu trzeźwości zostało przeprowadzone w obecności: mł. asp. Dariusz Miś</div><div class='doc-kv'><span class='doc-kv-key'>Uwagi:</span> <span class='doc-kv-val'>brak</span></div><div class='doc-head'>Badany:</div><div class='doc-p'>Żąda/<span style='text-decoration:underline'>nie żąda</span> badania analizatorem wydechu dokonującym pomiaru metodą spektrometrio w podczerwieni</div><div class='doc-p'>Żąda/<span style='text-decoration:underline'>nie żąda</span> przeprowadzenia badania krwi</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Podpis osób uczestniczących w czynności:</span> <span class='doc-kv-val'>Dariusz Miś, Jan Omega, Irek Nowak</span></div><div class='doc-gap'></div></div></div>`},
+  med_marcin: {title:'Zaświadczenie lekarskie Marcina Iks',body:`<div class="doc-form"><div class="doc-title-main"><strong>Zaświadczenie lekarskie Marcina Iks</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Szpital Powiatowy w </strong><strong>Poznaniu</strong><br>Szpitalny Oddział Ratunkowy<br>ul. Szpitalna<br>tel. 00-33-44-55</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Data i godzina badania:</span> <span class='doc-kv-val'>25.10. 2025 r., godz. 22:35
+Pacjent: Marcin Iks
+Wiek: 40 lat 
+PESEL: 00112233
+Adres zamieszkania: Poznań, ul. Wielkopolska 1</span></div><div class='doc-kv'><span class='doc-kv-key'>Okoliczności zgłoszenia:</span> <span class='doc-kv-val'>Pacjent przywieziony do Szpitalnego Oddziału Ratunkowego karetką pogotowia ratunkowego po zdarzeniu o charakterze pobicia. Według relacji pacjenta był wielokrotnie uderzany w głowę twardym przedmiotem przypominającym kastet.</span></div><div class='doc-gap'></div><div class='doc-p'><strong>Badanie przedmiotowe</strong></div><div class='doc-p'>Pacjent przytomny, w logicznym kontakcie słownym, wydolny krążeniowo i oddechowo. Skarży się na ból głowy, zawroty głowy oraz nudności.</div><div class='doc-head'><strong>Stwierdzone obrażenia:</strong></div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>Rana tłuczona okolicy czołowej lewej:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>długość: ok. <strong>3,2 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>szerokość: ok. <strong>0,5 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>brzegi nierówne, krwawiące</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>lokalizacja: skóra czoła, ok. <strong>2 cm powyżej łuku brwiowego lewego</strong></span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>Rana tłuczona okolicy ciemieniowej prawej:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>długość: ok. <strong>2,8 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>szerokość: ok. <strong>0,4 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>z obecnym obrzękiem tkanek miękkich</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>lokalizacja: boczna część sklepienia czaszki po stronie prawej</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>Obrzęk i bolesność uciskowa okolicy potylicznej:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>średnica obrzęku: ok. <strong>4 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>bez cech deformacji kostnej</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>4.</span><span class='doc-list-text'>Liczne otarcia naskórka skóry głowy:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>wielkość pojedynczych zmian: od <strong>0,3 do 1,0 cm</strong></span></div></div><div class='doc-gap'></div><div class='doc-p'><strong>Rozpoznanie</strong></div><div class='doc-p'>Uraz głowy z ranami tłuczonymi skóry głowy oraz obrzękiem tkanek miękkich.</div><div class='doc-gap'></div><div class='doc-p'><strong>Postępowanie medyczne</strong></div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>oczyszczenie i chirurgiczne opracowanie ran</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>założenie szwów chirurgicznych</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>wykonanie badania obrazowego (TK głowy) – bez cech krwawienia śródczaszkowego</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>4.</span><span class='doc-list-text'>zalecono kontrolę chirurgiczną za 7 dni</span></div></div><div class='doc-gap'></div><div class='doc-p'><strong>Ocena medyczno-prawna</strong></div><div class='doc-p'>Stwierdzone obrażenia spowodowały <strong>naruszenie czynności narządu ciała i rozstrój zdrowia na okres przekraczający 7 dni</strong>.</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Lekarz badający:</span> <span class='doc-kv-val'>lek. Jan Nowak
+specjalista medycyny ratunkowej</span></div><div class='doc-kv'><span class='doc-kv-key'>Podpis:</span> <span class='doc-kv-val'>Jan Nowak</span></div><div class='doc-gap'></div></div></div>`},
+  med_martyna: {title:'Zaświadczenie lekarskie Martyny Iks',body:`<div class="doc-form"><div class="doc-title-main"><strong>Zaświadczenie lekarskie Martyny Iks</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Szpital Powiatowy w </strong><strong>Poznaniu</strong><br>Szpitalny Oddział Ratunkowy</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Data i godzina badania:</span> <span class='doc-kv-val'>25 października 2025 r. godz. 22:42
+Pacjentka: Martyna Iks
+Wiek: 18 lat
+PESEL: 9988776655
+Adres zamieszkania: Poznań, ul. Wielkopolska 1</span></div><div class='doc-kv'><span class='doc-kv-key'>Okoliczności zgłoszenia:</span> <span class='doc-kv-val'>Pacjentka przywieziona do Szpitalnego Oddziału Ratunkowego karetką pogotowia ratunkowego po zdarzeniu o charakterze pobicia. Według relacji została uderzona pięścią w twarz.</span></div><div class='doc-gap'></div><div class='doc-p'><strong>Badanie przedmiotowe</strong></div><div class='doc-p'>Pacjentka przytomna, w stanie ogólnym dobrym, zgłasza ból nosa oraz trudności w oddychaniu przez nos.</div><div class='doc-head'><strong>Stwierdzone obrażenia:</strong></div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>Obrzęk nosa:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>obejmujący grzbiet nosa</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>symetryczny, umiarkowanego stopnia</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>Krwiak podskórny nosa:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>średnica: ok. <strong>2,5 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>lokalizacja: prawa strona grzbietu nosa</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>Bolesność uciskowa kości nosa</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>4.</span><span class='doc-list-text'>Niewielkie otarcie naskórka:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>wielkość: ok. <strong>0,7 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>lokalizacja: prawa strona nosa</span></div></div><div class='doc-p'>Badanie palpacyjne nie wykazało przemieszczenia fragmentów kostnych.</div><div class='doc-gap'></div><div class='doc-p'><strong>Rozpoznanie</strong></div><div class='doc-p'>Stłuczenie nosa.</div><div class='doc-gap'></div><div class='doc-p'><strong>Postępowanie medyczne</strong></div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>zastosowano zimny okład</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>zalecono leczenie przeciwbólowe</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>zalecono kontrolę w poradni chirurgicznej w razie utrzymywania się objawów</span></div></div><div class='doc-gap'></div><div class='doc-p'><strong>Ocena medyczno-prawna</strong></div><div class='doc-p'>Stwierdzone obrażenia spowodowały <strong>naruszenie czynności narządu ciała i rozstrój zdrowia na okres </strong><strong>przekraczający</strong><strong> 7 dni</strong>.</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Lekarz badający:</span> <span class='doc-kv-val'>lek. Jan Nowak
+specjalista medycyny ratunkowej</span></div><div class='doc-kv'><span class='doc-kv-key'>Podpis:</span> <span class='doc-kv-val'>Jan Nowak</span></div><div class='doc-gap'></div></div></div>`},
+  med_malwina: {title:'Zaświadczenie lekarskie Malwiny Iks',body:`<div class="doc-form"><div class="doc-title-main"><strong>Zaświadczenie lekarskie Malwiny Iks</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-p center'><strong>Szpital Powiatowy w </strong><strong>Poznaniu</strong><br>Szpitalny Oddział Ratunkowy</div><div class='doc-kv'><span class='doc-kv-key'>Data i godzina badania:</span> <span class='doc-kv-val'>14 maja 2025 r., godz. 22:58
+Pacjentka: Malwina Iks
+Wiek: 40 lat
+PESEL: 77765243
+Adres zamieszkania: Poznań, ul. Wielkopolska 1</span></div><div class='doc-kv'><span class='doc-kv-key'>Okoliczności zgłoszenia:</span> <span class='doc-kv-val'>Pacjentka przywieziona do Szpitalnego Oddziału Ratunkowego karetką pogotowia ratunkowego po zdarzeniu o charakterze pobicia. Według relacji została uderzona otwartą dłonią w twarz.</span></div><div class='doc-gap'></div><div class='doc-p'><strong>Badanie przedmiotowe</strong></div><div class='doc-p'>Pacjentka przytomna, w stanie ogólnym dobrym, zgłasza pieczenie i bolesność skóry twarzy.</div><div class='doc-head'><strong>Stwierdzone obrażenia:</strong></div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>Zasinienie (krwiak podskórny) okolicy policzka lewego:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>średnica: ok. <strong>3,0 cm</strong></span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>barwa: sino-fioletowa</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>lokalizacja: boczna część policzka lewego</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>Niewielki obrzęk tkanek miękkich twarzy:</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>obejmujący policzek lewy</span></div><div class='doc-list-item level-1'><span class='doc-list-marker'>–</span><span class='doc-list-text'>bez cech deformacji</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>Zaczerwienienie skóry w miejscu urazu</span></div></div><div class='doc-gap'></div><div class='doc-p'><strong>Rozpoznanie</strong></div><div class='doc-p'>Powierzchowny uraz tkanek miękkich twarzy (zasinienie policzka).</div><div class='doc-gap'></div><div class='doc-p'><strong>Postępowanie medyczne</strong></div><div class='doc-list'><div class='doc-list-item level-0'><span class='doc-list-marker'>1.</span><span class='doc-list-text'>zastosowano zimny okład</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>2.</span><span class='doc-list-text'>zalecono leczenie objawowe</span></div><div class='doc-list-item level-0'><span class='doc-list-marker'>3.</span><span class='doc-list-text'>brak wskazań do hospitalizacji</span></div></div><div class='doc-gap'></div><div class='doc-p'><strong>Ocena medyczno-prawna</strong></div><div class='doc-p'>Stwierdzone obrażenia spowodowały <strong>naruszenie czynności narządu ciała i rozstrój zdrowia na okres </strong><strong>przekraczający</strong><strong> 7 dni</strong>.</div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Lekarz badający:</span> <span class='doc-kv-val'>lek. Jan Nowak
+specjalista medycyny ratunkowej</span></div><div class='doc-kv'><span class='doc-kv-key'>Podpis:</span> <span class='doc-kv-val'>Jan Nowak</span></div><div class='doc-gap'></div></div></div>`},
+  krk_milosz: {title:'Zaświadczenie z KRK Miłosz Alfa',body:`<div class="doc-form"><div class="doc-title-main"><strong>Zaświadczenie z KRK Miłosz Alfa</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-gap'></div><div class='doc-p center'>Biuro Informacyjne Krajowego Rejestru Karnego<br></div><div class='doc-head center'><strong>ZAŚWIADCZENIE</strong></div><div class='doc-p center'><strong>z Krajowego Rejestru Karnego</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Numer zaświadczenia:</span> <span class='doc-kv-val'>KRK/18421/2025
+Data wydania: 3 czerwca 2025 r.</span></div><div class='doc-p'>Na podstawie art. 6 ust. 1 pkt 10 ustawy z dnia 24 maja 2000 r. o Krajowym Rejestrze Karnym (Dz.U. z późn. zm.), po sprawdzeniu danych osoby w Krajowym Rejestrze Karnym stwierdza się, że:</div><div class='doc-p'><strong>Dane osoby, której dotyczy zapytanie</strong></div><div class='doc-kv'><span class='doc-kv-key'>Nazwisko:</span> <span class='doc-kv-val'>Alfa
+Imię (imiona): Miłosz
+Nazwisko rodowe: Alfa
+Pseudonim: „Gruby”</span></div><div class='doc-kv'><span class='doc-kv-key'>Imię ojca:</span> <span class='doc-kv-val'>Krzysztof
+Imię matki: Anna
+Nazwisko rodowe matki: Delta</span></div><div class='doc-kv'><span class='doc-kv-key'>Data urodzenia:</span> <span class='doc-kv-val'>1 stycznia 2007 r.
+Miejsce urodzenia: Poznań</span></div><div class='doc-kv'><span class='doc-kv-key'>Obywatelstwo:</span> <span class='doc-kv-val'>polskie</span></div><div class='doc-kv'><span class='doc-kv-key'>Miejsce zameldowania na pobyt stały:</span> <span class='doc-kv-val'>Poznań, Al. Niepodległości 1</span></div><div class='doc-gap'></div><div class='doc-p'><strong>Treść zaświadczenia</strong></div><div class='doc-p'>Po sprawdzeniu danych osobowych w Krajowym Rejestrze Karnym ustalono, że:</div><div class='doc-p'><strong>Osoba nie figuruje w Krajowym Rejestrze Karnym jako osoba karana.</strong></div><div class='doc-gap'></div><div class='doc-p'>Zaświadczenie wydano na potrzeby postępowania karnego.</div><div class='doc-p'><strong>Z upoważnienia Ministra Sprawiedliwości</strong></div><div class='doc-p'>Starszy Referent<br>Biuro Informacyjne<br>Krajowego Rejestru Karnego</div><div class='doc-p'><em>P</em><em>odpis</em><em> elektroniczny</em></div></div></div>`},
+  krk_jan: {title:'Zaświadczenie z KRK Jan Omega',body:`<div class="doc-form"><div class="doc-title-main"><strong>Zaświadczenie z KRK Jan Omega</strong></div><div class="doc-sep"></div><div class="doc-paper"><div class='doc-gap'></div><div class='doc-p center'>Biuro Informacyjne Krajowego Rejestru Karnego<br></div><div class='doc-head center'><strong>ZAŚWIADCZENIE</strong></div><div class='doc-p center'><strong>z Krajowego Rejestru Karnego</strong></div><div class='doc-gap'></div><div class='doc-kv'><span class='doc-kv-key'>Numer zaświadczenia:</span> <span class='doc-kv-val'>KRK/18421/2025
+Data wydania: 3 czerwca 2025 r.</span></div><div class='doc-p'>Na podstawie art. 6 ust. 1 pkt 10 ustawy z dnia 24 maja 2000 r. o Krajowym Rejestrze Karnym (Dz.U. z późn. zm.), po sprawdzeniu danych osoby w Krajowym Rejestrze Karnym stwierdza się, że:</div><div class='doc-p'><strong>Dane osoby, której dotyczy zapytanie</strong></div><div class='doc-kv'><span class='doc-kv-key'>Nazwisko:</span> <span class='doc-kv-val'>Jan
+Imię (imiona): Omega
+Nazwisko rodowe: Omega
+Pseudonim: „Kastet”</span></div><div class='doc-kv'><span class='doc-kv-key'>Imię ojca:</span> <span class='doc-kv-val'>Cyprian
+Imię matki: Iwona
+Nazwisko rodowe matki: Zeta</span></div><div class='doc-kv'><span class='doc-kv-key'>Data urodzenia:</span> <span class='doc-kv-val'>3 maja 1999 r.
+Miejsce urodzenia: Poznań</span></div><div class='doc-kv'><span class='doc-kv-key'>Obywatelstwo:</span> <span class='doc-kv-val'>polskie</span></div><div class='doc-kv'><span class='doc-kv-key'>Miejsce zameldowania na pobyt stały:</span> <span class='doc-kv-val'>Poznań, Al. Niepodległości 2</span></div><div class='doc-gap'></div><div class='doc-p'><strong>Treść zaświadczenia</strong></div><div class='doc-p'>Po sprawdzeniu danych osobowych w Krajowym Rejestrze Karnym ustalono, że:</div><div class='doc-p'><strong>Osoba nie figuruje w Krajowym Rejestrze Karnym jako osoba karana.</strong></div><div class='doc-gap'></div><div class='doc-p'>Zaświadczenie wydano na potrzeby postępowania karnego.</div><div class='doc-p'><strong>Z upoważnienia Ministra Sprawiedliwości</strong></div><div class='doc-p'>Starszy Referent<br>Biuro Informacyjne<br>Krajowego Rejestru Karnego</div><div class='doc-p'><em>P</em><em>odpis</em><em> elektroniczny</em></div></div></div>`}
+};
+
+const rounds = [
+  {title:'Runda 1 — Kontrola formalna aktu oskarżenia', subtitle:'Runda 1 z 9 · Prezes sądu', role:'Prezes sądu', checklist:['Ocena formalna aktu oskarżenia','Ocena właściwości miejscowej sądu'], mode:'r1multi', questions:[
+    {type:'single', notice:'Dokonaj wstępnej kontroli formalnej aktu oskarżenia.', question:'Czy akt oskarżenia odpowiada warunkom formalnym?', options:['Akt oskarżenia nie odpowiada warunkom formalnym (art. 337)','Akt oskarżenia odpowiada warunkom formalnym (art. 338)'], correct:'Akt oskarżenia nie odpowiada warunkom formalnym (art. 337)'},
+    {type:'open', notice:'Wskaż podstawę prawną dotyczącą brakujących elementów.', question:'Wskaż artykuł opisujący brakujące w niniejszym akcie oskarżenia elementy. Podaj jedynie numer artykułu.', correctOpen:['334']},
+    {type:'open', notice:'Prokurator usunął wszystkie braki formalne.', question:'Prokurator uzupełnił wszystkie braki formalne. Ile miał na to dni?', correctOpen:['7']},
+    {type:'single', notice:'Akt oskarżenia odpowiada już wymogom formalnym.', question:'Akt oskarżenia odpowiada już wymogom formalnym. Komu doręczasz jego kopię, wzywając do składania wniosków dowodowych w terminie 7 dni od daty doręczenia aktu oskarżenia?', options:['Pokrzywdzonym','Oskarżonym','Pokrzywdzonym i oskarżonym'], correct:'Oskarżonym'},
+    {type:'multiple_choice', notice:'', question:'O których jeszcze uprawnieniach, poza uprawnieniem do składania wniosków dowodowych, pouczasz oskarżonego przy doręczeniu aktu oskarżenia?', options:['o treści art. 291 § 3','o treści przepisu art. 338a','o treści art. 438','o treści art. 16','o treści art. 387','o prawie do odmowy składania wyjaśnień','o zasadach udziału w rozprawie głównej','o treści art. 338b','o treści art. 341 § 1','o treści art. 349 § 8 zdanie trzecie','o treści art. 374','o treści art. 376','o treści art. 377','o treści art. 422','o tym, że w zależności od wyniku procesu oskarżony może być obciążony kosztami wyznaczenia obrońcy z urzędu','o prawie do wniesienia, w terminie 7 dni od doręczenia mu aktu oskarżenia, pisemnej odpowiedzi na akt oskarżenia'], correctOptions:['o treści art. 291 § 3','o treści przepisu art. 338a','o treści art. 338b','o treści art. 341 § 1','o treści art. 349 § 8 zdanie trzecie','o treści art. 374','o treści art. 376','o treści art. 377','o treści art. 422','o tym, że w zależności od wyniku procesu oskarżony może być obciążony kosztami wyznaczenia obrońcy z urzędu','o prawie do wniesienia, w terminie 7 dni od doręczenia mu aktu oskarżenia, pisemnej odpowiedzi na akt oskarżenia']},
+    {type:'info', notice:'Informacja o dalszym przebiegu po doręczeniu odpisów aktu oskarżenia.', question:'Informacja', infoText:'Oskarżeni nie złożyli wniosków dowodowych ani odpowiedzi na akt oskarżenia – prawidłowo poinformowani o tym uprawnieniu (art. 338§2 k.p.k.)'},
+    {type:'single', notice:'Oceń, czy prokurator skierował sprawę do właściwego miejscowo sądu.', question:'Czy prokurator skierował sprawę do właściwego miejscowo sądu?', options:['Tak','Nie'], correct:'Tak'}
+  ]},
+  {title:'Runda 2 — Analiza przesłanek skierowania sprawy na posiedzenie (art. 339 k.p.k.)', subtitle:'Runda 2 z 9 · Prezes sądu', role:'Prezes sądu', checklist:['Ocena terminu i przesłanek'], mode:'multi', questions:[
+    {type:'single', notice:'', question:'W jakim terminie należy dokonać analizy skierowania sprawy na posiedzenie?', options:['14 dni od wpływu aktu oskarżenia','30 dni od wniesienia aktu oskarżenia, który odpowiada warunkom formalnym','Niezwłocznie'], correct:'30 dni od wniesienia aktu oskarżenia, który odpowiada warunkom formalnym'},
+    {type:'open', notice:'Wskaż podstawę prawną określającą ten termin.', question:'Wskaż artykuł precyzujący ten termin. Podaj numer artykułu i paragraf w formacie „111§1”.', correctOpen:['339§4a','339 §4a','339 § 4a']},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 1 pkt 1 k.p.k.', question:'Czy prokurator złożył wniosek o orzeczenie środków zabezpieczających?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 1 pkt 2 k.p.k.', question:'Czy zachodzi potrzeba rozważenia kwestii warunkowego umorzenia postępowania?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 1 pkt 3 k.p.k.', question:'Czy do aktu oskarżenia dołączono wniosek, o którym mowa w art. 335 § 2?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 1 pkt 3a k.p.k.', question:'Czy prokurator złożył wniosek, o którym mowa w art. 335 § 1?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 3 pkt 1 k.p.k.', question:'Czy zachodzi potrzeba umorzenia postępowania na podstawie art. 17 § 1 pkt 2–11?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 3 pkt 2 k.p.k.', question:'Czy zachodzi potrzeba umorzenia postępowania z powodu oczywistego braku faktycznych podstaw oskarżenia?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 3 pkt 3 k.p.k.', question:'Czy zachodzi potrzeba wydania postanowienia o niewłaściwości sądu?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 3 pkt 3a k.p.k.', question:'Czy zachodzi potrzeba zwrotu sprawy prokuratorowi w celu usunięcia istotnych braków postępowania przygotowawczego?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 3 pkt 5 k.p.k.', question:'Czy zachodzi potrzeba wydania postanowienia o zawieszeniu postępowania?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 3 pkt 6 k.p.k.', question:'Czy zachodzi potrzeba wydania postanowienia w przedmiocie tymczasowego aresztowania lub innego środka przymusu?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłankę z art. 339 § 3 pkt 7 k.p.k.', question:'Czy zachodzi potrzeba wydania wyroku nakazowego?', options:['Tak','Nie'], correct:'Nie'},
+    {type:'single', notice:'Oceń przesłanki fakultatywnego skierowania sprawy na posiedzenie.', question:'Czy zachodzą przesłanki fakultatywnego skierowania na posiedzenie, określone w art. 339 § 3a i 4 k.p.k.?', options:['Tak','Nie'], correct:'Nie', advanceToNext:true},
+    {type:'single', notice:'', question:'Podsumowując, czy kierujesz sprawę na posiedzenie w trybie art. 339 k.p.k.?', options:['Tak','Nie'], correct:'Nie'}
+  ]},
+  {title:'Runda 3 — Wyznaczenie składu orzekającego', subtitle:'Runda 3 z 9 · Prezes sądu', role:'Prezes sądu', checklist:['Wybór składu orzekającego'], mode:'single', notice:'Prezes sądu wydaje zarządzenie o wyznaczeniu składu orzekającego.', question:'Jaki skład orzekający należy wyznaczyć?', options:[{label:'Jeden sędzia zawodowy', correct:true},{label:'Trzech sędziów zawodowych', correct:false},{label:'Sędzia i dwóch ławników', correct:false},{label:'Jeden sędzia i jeden ławnik', correct:false}]},
+  {title:'Runda 3 — Analiza przesłanek wyznaczenia posiedzenia wstępnego (art. 349 k.p.k.).', subtitle:'Runda 3 z 9 · Przewodniczący składu orzekającego', role:'Przewodniczący składu orzekającego', checklist:['Analiza art. 349 k.p.k.'], mode:'multi', questions:[
+  {type:'single', notice:'Na tym etapie prezes sądu analizuje art. 349 k.p.k. i przechodzi do dalszych czynności organizacyjnych związanych z przygotowaniem sprawy do rozprawy.', question:'Czy zachodzą przesłanki wyznaczenia posiedzenia, o którym mowa w art. 349 k.p.k.?', options:['Tak','Nie'], correct:'Nie'}
+]},
+  {title:'Runda 5 — Wyznaczenie rozprawy głównej', subtitle:'Runda 5 z 9 · Przewodniczący składu orzekającego', role:'Przewodniczący składu orzekającego', checklist:['Uzupełnienie zarządzenia','Pouczenia przy doręczeniu wezwania'], mode:'multi', questions:[
+  {type:'form', notice:'Uzupełnij wszystkie wymagane elementy zarządzenia.', question:'Uzupełnij zarządzenie o wyznaczeniu rozprawy głównej', form:true},
+  {type:'multiple_choice', notice:'', question:'Doręczając oskarżonemu wezwanie na rozprawę, o treści których przepisów go pouczasz?', options:['100 § 3 i 4','art. 374','art. 376','art. 377','art. 378a','art. 419 § 1','art. 422','art. 447 § 5'], correctOptions:['100 § 3 i 4','art. 374','art. 376','art. 377','art. 378a','art. 419 § 1','art. 422','art. 447 § 5']}
+]},
+  {title:'Runda 6 — Rozpatrzenie wniosku oskarżonego z art. 338a k.p.k.', subtitle:'Runda 6 z 9 · Sąd', role:'Sąd', checklist:['Wpływ wniosku oskarżonego','Ocena dalszego trybu procedowania'], mode:'round7',
+   introText:`Oskarżony Miłosz Alfa wniósł do sądu niniejsze pismo.
+
+Sąd Rejonowy Poznań-Stare Miasto w Poznaniu
+II Wydział Karny
+Sygn. akt 1 Ds. 1234/2025
+Poznań, dnia 13 kwietnia 2026 r.
+
+WNIOSEK oskarżonego o wydanie wyroku skazującego bez przeprowadzenia postępowania dowodowego
+W imieniu własnym, na podstawie art. 338a k.p.k., wnoszę o skierowanie sprawy na posiedzenie w trybie art. 339 § 3a k.p.k. i art. 343a § 1 k.p.k. w celu wydania wyroku skazującego bez przeprowadzenia postępowania dowodowego i wymierzenie mi kary:
+- za przestępstwa zarzucone w pkt.1 aktu oskarżenia, na podstawie art. 157 § 1 k.k. - kary 3 miesięcy pozbawienia wolności, a podstawie art. 46 § 1 k.k. nałożenie zadośćuczynienia na rzecz Marcina Iks za doznaną krzywdę w wysokości 2000 PLN,
+- za przestępstwo zarzucone w pkt. 2 aktu oskarżenia, na podstawie art. 157 § 1 k.k. -  kary 3 miesięcy pozbawienia wolności, a podstawie art. 46 § 1 k.k. nałożenie zadośćuczynienia na rzecz Martyny Iks za doznaną krzywdę w wysokości 100 PLN
+- za przestępstwo zarzucono w pkt. 3 aktu oskarżenia, na podstawie art. 157 § 1 k.k. -  kary 3 miesięcy pozbawienia wolności, a podstawie art. 46 § 1 k.k. nałożenie zadośćuczynienia na rzecz Malwiny Iks za doznaną krzywdę w wysokości 1000 PLN
+
+- na podstawie art. 85 § 1 k.k. i art. 86 § 1 k.k. kara łączna - 1 roku pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres 2 lat tytułem próby
+- obciążenie kosztami postępowania.
+
+UZASADNIENIE
+Prokuratura  zarzuciła  mi popełnienie trzech przestępstw z art. 157 § 1 k.k. w związku z awanturą na festynie.
+Zarzucone mi występki zagrożone są karą nieprzekraczającą 15 lat pozbawienia wolności. 
+
+Na etapie postępowania przygotowawczego nie przyznałem się do winy, jednakże w świetle zgromadzonego w trakcie dochodzenia materiału dowodowego, okoliczności popełnienia przestępstw oraz moja wina nie budzą wątpliwości.
+Przepisy kodeksu postępowania karnego nie wymagają dla skorzystania z instytucji określonej w art. 338a k.p.k., przyznania się do winy i złożenia wyjaśnień, stan faktyczny w sprawie może być ustalony na podstawie innych, niebudzących wątpliwości dowodów.
+Jednocześnie reakcja karna w proponowanej przez mnie wysokości, pozwoli na osiągnięcie celów postępowania karnego oraz zabezpieczy prawnie chronione dobra pokrzywdzonych.
+
+Miłosz Alfa`,
+   options:['Kieruję sprawę na posiedzenie, o którym mowa w art. 343a k.p.k.','Kieruję sprawę na posiedzenie, o którym mowa w art. 343b k.p.k.']
+  },
+  {title:'Runda 7 — Decyzja w sprawie wyłączenia jawności rozprawy głównej', subtitle:'Runda 7 z 9', role:'Sąd', checklist:['Skutek sprzeciwu prokuratora'], mode:'multi', questions:[
+  {type:'single', notice:'Nadszedł wielki dzień - dziś rozprawa. Z uwagi na to, jakie emocje sprawa wywołuje w społeczności Biedruska, rozważasz wyłączenie jawności rozprawy uważając, że może ona obrażać dobre obyczaje.', question:'Prokurator sprzeciwił się wyłączeniu jawności. Jakie są konsekwencje?', options:['Rozprawa odbywa się jawnie','Sąd może nie uwzględnić sprzeciwu prokuratora'], correct:'Rozprawa odbywa się jawnie'}
+]},
+  {title:'Runda 8 — Rozpoczęcie rozprawy głównej', subtitle:'Runda 8 z 9', role:'Przewodniczący składu orzekającego', checklist:['Otwarcie rozprawy','Ocena niestawiennictwa','Informacja końcowa'], mode:'multi', questions:[
+  {type:'ordering', notice:'', question:'Uporządkuj chronologicznie czynności rozpoczynające rozprawę główną', items:['Wywołanie sprawy','Sprawdzenie obecności przez przewodniczącego','Sprawdzenie, czy nie ma przeszkód do rozpoznania sprawy','zarządzenie o usunięciu świadków z sali rozpraw'], correctOrder:['Wywołanie sprawy','Sprawdzenie obecności przez przewodniczącego','Sprawdzenie, czy nie ma przeszkód do rozpoznania sprawy','zarządzenie o usunięciu świadków z sali rozpraw']},
+  {type:'single', notice:'', question:'Stawili się wszyscy poza oskarżonym Janem Omega. Co robisz?', options:['Odraczam rozprawę – obecność oskarżonego jest obligatoryjna','Prowadzę dalej rozprawę – obecność oskarżonego nie jest obowiązkowa','Zarządzam przerwę w celu doprowadzenia Jana Omegi – obecność oskarżonego jest obligatoryjna'], correct:'Prowadzę dalej rozprawę – obecność oskarżonego nie jest obowiązkowa'},
+  {type:'info', notice:'', question:'Informacja', infoText:'Miłosz Alfa stawił się z obrońcą z wyboru'}
+]},
+  {title:'Runda 9 — Przewód sądowy', subtitle:'Runda 9 z 9', role:'Sąd', checklist:['Pouczenia oskarżonego','Informacja końcowa'], mode:'multi', questions:[
+  {type:'multiple_choice', notice:'', question:'Oskarżyciel zwięźle przedstawia zarzuty oskarżenia. Następnie sąd przechodzi do przesłuchania oskarżonego. Pouczasz oskarżonego kolejno o prawie…', options:['…składania wyjaśnień','…odmowy wyjaśnień lub odpowiedzi na pytania','…składania wniosków dowodowych i konsekwencjach nieskorzystania z tego uprawnienia','…opuszczenia w każdej chwili sali rozpraw','…do obrońcy'], correctOptions:['…składania wyjaśnień','…odmowy wyjaśnień lub odpowiedzi na pytania','…składania wniosków dowodowych i konsekwencjach nieskorzystania z tego uprawnienia']},
+  {type:'info', notice:'', question:'Informacja', infoText:'Pytasz oskarżonego, czy przyznaje się do zarzucanego mu czynu i czy chce złożyć wyjaśnienia i jakie. Oskarżony wstaje i składa wniosek z 387 k.p.k. – tożsamy ze złożonym wcześniej wnioskiem z art. 338a k.p.k.'}
+]}
+];
+
+const state = {round:0, correct:0, wrong:0, history:[], roleOverride:null, phase:'A', subq:0, selected:null, navStack:[], serviceDate:null, round7Decision:null, actorAnswered:{}};
+
+const el = {
+ startScreen: document.getElementById('start-screen'),
+ gameScreen: document.getElementById('game-screen'),
+ headerSubtitle: document.getElementById('header-subtitle'),
+ progressText: document.getElementById('progress-text'),
+ progressBar: document.getElementById('progress-bar'),
+ scoreCorrect: document.getElementById('score-correct'),
+ scoreWrong: document.getElementById('score-wrong'),
+ roleTop: document.getElementById('role-top'),
+ scoreStatus: document.getElementById('score-status'),
+ docsList: document.getElementById('docs-list'),
+ historyList: document.getElementById('history-list'),
+ roleLabel: document.getElementById('role-label'),
+ stepTitle: document.getElementById('step-title'),
+ stepNotice: document.getElementById('step-notice'),
+ docTitle: document.getElementById('doc-title-center'),
+ docBody: document.getElementById('doc-body-center'),
+ questionTitle: document.getElementById('question-title'),
+ questionHelp: document.getElementById('question-help'),
+ decisionContainer: document.getElementById('decision-container'),
+ feedbackBox: document.getElementById('feedback-box'),
+ feedbackTitle: document.getElementById('feedback-title'),
+ feedbackBody: document.getElementById('feedback-body'),
+ finalSummary: document.getElementById('final-summary'),
+ finalList: document.getElementById('final-list'),
+ decisionBlock: document.getElementById('decision-block')
+};
+
+function renderDocs(active='akt'){
+  el.docsList.innerHTML = '';
+  const list = [
+    ['akt','Akt oskarżenia','Pismo procesowe'],
+    ['jan','Protokół przedstawienia zarzutów Jana Omega','Podejrzany'],
+    ['milosz','Protokół przedstawienia zarzutów Miłosza Alfa','Podejrzany'],
+    ['notatka','Notatka urzędowa','Policja'],
+    ['marcin','Protokół przesłuchania pokrzywdzonego Marcina Iks','Pokrzywdzony'],
+    ['malwina','Protokół przesłuchania pokrzywdzonej Malwiny Iks','Pokrzywdzona'],
+    ['martyna','Protokół przesłuchania pokrzywdzonej Martyny Iks','Pokrzywdzona'],
+    ['zofia','Protokół przesłuchania świadka Zofii Ale','Świadek'],
+    ['badanie_milosz','Protokół badania stanu trzeźwości analizatorem wydechu Miłosz Alfa','Protokół'],
+    ['badanie_jan','Protokół badania stanu trzeźwości analizatorem wydechu Jan Omega','Protokół'],
+    ['med_marcin','Zaświadczenie lekarskie Marcina Iks','Zaświadczenie'],
+    ['med_martyna','Zaświadczenie lekarskie Martyny Iks','Zaświadczenie'],
+    ['med_malwina','Zaświadczenie lekarskie Malwiny Iks','Zaświadczenie'],
+    ['krk_milosz','Zaświadczenie z KRK Miłosz Alfa','KRK'],
+    ['krk_jan','Zaświadczenie z KRK Jan Omega','KRK']
+  ];
+  list.forEach(item=>{
+    const btn=document.createElement('button');
+    btn.className='doc-item'+(item[0]===active?' active':'');
+    btn.innerHTML='<div class="doc-title">'+item[1]+'</div><div class="doc-meta">'+item[2]+'</div>';
+    btn.onclick=()=>{document.querySelectorAll('.doc-item').forEach(x=>x.classList.remove('active'));btn.classList.add('active');el.docTitle.textContent=documents[item[0]].title;el.docBody.innerHTML=documents[item[0]].body;};
+    el.docsList.appendChild(btn);
+  });
+  el.docTitle.textContent = documents[active].title;
+  el.docBody.innerHTML = documents[active].body;
+}
+
+function renderHistory(){
+  el.historyList.innerHTML='';
+  [{text:'Sesja rozpoczęta',time:'—',snap:null}].concat(state.history).forEach(item=>{
+    const row=document.createElement('div');
+    row.className='timeline-item';
+    row.innerHTML='<span>'+item.text+'</span><span>'+item.time+'</span>';
+    if(item.snap){
+      row.style.cursor='pointer';
+      row.title='Kliknij, aby wrócić do tego etapu';
+      row.onclick=()=>{ restoreState(item.snap); };
+    }
+    el.historyList.appendChild(row);
+  });
+}
+function addHistory(text){
+  const snap = snapshotState();
+  const d=new Date(); const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  state.history.push({text:text,time:t,snap:snap});
+  renderHistory();
+}
+function formatServiceDate(value){
+  if(!value) return '[brak daty]';
+  const parts = value.split('-');
+  if(parts.length !== 3) return value;
+  return parts[2] + '.' + parts[1] + '.' + parts[0];
+}
+function parseDisplayDate(value){
+  if(!value || value === '[brak daty]') return null;
+  if(/^\d{2}\.\d{2}\.\d{4}$/.test(value)){
+    const [dd,mm,yyyy] = value.split('.');
+    return new Date(`${yyyy}-${mm}-${dd}T00:00:00`);
+  }
+  if(/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(value+'T00:00:00');
+  return null;
+}
+function renderTop(){
+  const current=rounds[Math.min(state.round, rounds.length-1)];
+  el.headerSubtitle.textContent=current.subtitle;
+  el.progressText.textContent=state.round+'/'+rounds.length+' rund zakończonych';
+  el.progressBar.style.width=Math.max((state.round/rounds.length)*100,8)+'%';
+  el.scoreCorrect.textContent=state.correct;
+  el.scoreWrong.textContent=state.wrong;
+  el.roleTop.textContent=state.roleOverride||current.role;
+  el.scoreStatus.textContent=el.finalSummary.classList.contains('hidden')?'W toku':'Zakończono';
+}
+function currentQuestion(round){
+  const actorCorrectByIndex = {
+    0:'Prezes sądu',
+    1:'Prezes sądu',
+    2:'Prezes sądu',
+    3:'Przewodniczący składu orzekającego',
+    4:'Przewodniczący składu orzekającego',
+    5:'Sąd',
+    6:'Sąd',
+    7:'Przewodniczący składu orzekającego',
+    8:'Sąd'
+  };
+  if(!state.actorAnswered[state.round]){
+    if(state.round === 6){
+      return {
+        title: round.title,
+        notice: '',
+        question: 'Sprawa wywołuje duże emocje wśród mieszkańców Biedruska i obawiasz się, że rozprawa będzie obrażać dobre obyczaje. Rozważasz wyłączenie jawności.\nKto może wyłączyć jawność rozprawy?',
+        options:['Prezes sądu','Przewodniczący składu orzekającego','Sąd'],
+        correct:'Sąd',
+        type:'single'
+      };
+    }
+    return {title:round.title, notice:'', question:'Kto dokonuje czynności w tej rundzie?', options:['Prezes sądu','Przewodniczący składu orzekającego','Sąd'], correct:actorCorrectByIndex[state.round], type:'single'};
+  }
+  if(round.mode==='multi') return round.questions[state.subq];
+  if(round.mode==='r1multi') return round.questions[state.subq];
+  if(round.mode==='round7'){
+    if(state.phase==='A') return {title:round.title, notice:'', question:'', infoText:round.introText};
+    if(state.phase==='B') return {title:round.title, notice:'', question:'Zawiadomienie o rozprawie głównej doręczono Miłoszowi Alfa ' + formatServiceDate(state.serviceDate) + '. Co robisz?', options:round.options};
+    return {title:round.title, notice:'', question:'Informacja', infoText:'Wniosek z art. 338a k.p.k. złożono już po doręczeniu oskarżonemu aktu oskarżenia, a zatem nie była spełniona przesłanka zastosowania tego trybu'};
+  }
+  return round;
+}
+function renderRound(){
+  el.feedbackBox.className='feedback hidden';
+  el.finalSummary.classList.add('hidden');
+  el.decisionBlock.classList.remove('hidden');
+  const round=rounds[state.round];
+  const q=currentQuestion(round);
+  el.roleLabel.textContent=(state.round===0 ? '' : (state.roleOverride||round.role||''));
+  const displayRoundTitle = String(q.title||round.title).replace(' — ', '.');
+  el.stepTitle.textContent='';
+  el.stepNotice.textContent='';
+  el.questionTitle.innerHTML = displayRoundTitle + ((q.question||'') ? '<br>' + (q.question||'') : '');
+  el.questionHelp.textContent=q.help||'';
+  renderTop();
+  el.decisionContainer.innerHTML='';
+  state.selected=null;
+
+  if(q.infoText){
+    el.decisionContainer.innerHTML='<div class="result-item" style="white-space:pre-wrap;line-height:1.7">'+q.infoText.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>';
+    return;
+  }
+  if(q.type==='open'){
+    el.decisionContainer.innerHTML='<div class="form-grid"><div class="field"><label>Odpowiedź</label><input type="text" id="openAnswer" value=""></div></div>';
+    return;
+  }
+  if(q.form){
+    el.decisionContainer.innerHTML='<div class="form-grid"><div class="field"><label>Spodziewana data doręczenia zawiadomień</label><input type="date" id="serviceDate" value=""></div><div class="field"><label>Data rozprawy</label><input type="date" id="hearingDate" value=""></div><div class="field"><label>Godzina rozprawy</label><input type="time" id="hearingTime" value=""></div><div class="field"><label>Sala rozprawy</label><input type="text" id="courtRoom" value=""></div><div class="field"><label>Strony i inne osoby, które należy wezwać lub zawiadomić</label><textarea id="summoned" readonly>Miłosz Alfa; Jan Omega; prokurator; Marcin Iks; Malwina Iks; Martyna Iks; Zofia Ale; Tomasz Nowak</textarea></div></div>';
+    return;
+  }
+  if(round.mode==='info' && state.actorAnswered[state.round]){
+    el.decisionContainer.innerHTML='<div class="result-item">Po zakończeniu analizy przejdź do dalszych czynności organizacyjnych.</div>';
+    return;
+  }
+  if(q.type==='ordering'){
+    const wrap=document.createElement('div');
+    wrap.className='form-grid';
+    const field=document.createElement('div');
+    field.className='field';
+    let shuffledItems = [...(q.items||[])].sort(()=>Math.random()-0.5);
+    if((q.correctOrder||[]).length === shuffledItems.length){
+      let guard = 0;
+      while(JSON.stringify(shuffledItems) === JSON.stringify(q.correctOrder || []) && guard < 12){
+        shuffledItems = [...(q.items||[])].sort(()=>Math.random()-0.5);
+        guard += 1;
+      }
+    }
+    const options=(shuffledItems).map(item=>'<option value="'+item+'">'+item+'</option>').join('');
+    let fieldsHtml = '<label>Ustaw prawidłową kolejność</label>';
+    (q.correctOrder||[]).forEach((_, idx) => {
+      const mb = idx < (q.correctOrder.length - 1) ? 'margin-bottom:10px' : '';
+      fieldsHtml += '<div style="'+mb+'"><div style="font-size:12px;color:#64748b;margin-bottom:4px">Pozycja '+(idx+1)+'</div><select id="ordering_'+idx+'" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Wybierz</option>'+options+'</select></div>';
+    });
+    field.innerHTML = fieldsHtml;
+    wrap.appendChild(field);
+    el.decisionContainer.appendChild(wrap);
+    return;
+  }
+  if(q.type==='multiple_choice'){
+    const list=document.createElement('div');
+    list.className='decision-list';
+    q._displayOptions = [...(q.options||[])].sort(()=>Math.random()-0.5);
+    (q._displayOptions||[]).forEach((opt,idx)=>{
+      const label=document.createElement('label');
+      label.className='option';
+      label.innerHTML='<input type="checkbox" data-multi="1" value="'+idx+'"><span>'+opt+'</span>';
+      label.onclick=(e)=>{
+        if(e.target.tagName!=='INPUT'){
+          const inp=label.querySelector('input');
+          inp.checked=!inp.checked;
+        }
+        label.classList.toggle('selected', label.querySelector('input').checked);
+      };
+      list.appendChild(label);
+    });
+    el.decisionContainer.appendChild(list);
+    return;
+  }
+  const list=document.createElement('div');
+  list.className='decision-list';
+  (q.options||[]).forEach((opt,idx)=>{
+    const labelText=typeof opt==='string'?opt:opt.label;
+    const label=document.createElement('label');
+    label.className='option';
+    label.innerHTML='<input type="radio" name="decision" value="'+idx+'"><span>'+labelText+'</span>';
+    const selectOption=()=>{
+      document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));
+      label.classList.add('selected');
+      state.selected=idx;
+      const inp=label.querySelector('input');
+      if(inp) inp.checked=true;
+    };
+    label.onclick=selectOption;
+    const inp=label.querySelector('input');
+    if(inp) inp.onchange=selectOption;
+    list.appendChild(label);
+  });
+  el.decisionContainer.appendChild(list);
+}
+function showFeedback(tone,title,body){
+  el.feedbackBox.className='feedback '+tone;
+  el.feedbackBox.classList.remove('hidden');
+  el.feedbackTitle.textContent=title;
+  el.feedbackBody.textContent=body;
+}
+function finishRound(){
+  addHistory('Zakończono: '+rounds[state.round].title);
+  state.round += 1;
+  state.phase = 'A';
+  state.subq = 0;
+  if(state.round !== 4){ state.roleOverride = null; }
+  if(state.round >= rounds.length){
+    el.decisionBlock.classList.add('hidden');
+    el.finalSummary.classList.remove('hidden');
+    renderTop();
+    el.finalList.innerHTML='<div class="result-item"><strong>Zakończone rundy:</strong> '+rounds.length+'/'+rounds.length+'</div><div class="result-item"><strong>Poprawne decyzje:</strong> '+state.correct+'</div><div class="result-item"><strong>Błędne decyzje:</strong> '+state.wrong+'</div><div class="result-item"><strong>Status:</strong> Symulacja ukończona</div><div class="result-item"><strong>Informacja:</strong> Ciąg dalszy nastąpi na sali wykładowej 😊 </div>';
+  } else {
+    renderRound();
+  }
+}
+
+function snapshotState(){
+  return {
+    round: state.round,
+    correct: state.correct,
+    wrong: state.wrong,
+    roleOverride: state.roleOverride,
+    phase: state.phase,
+    subq: state.subq,
+    serviceDate: state.serviceDate,
+    round7Decision: state.round7Decision,
+    actorAnswered: JSON.parse(JSON.stringify(state.actorAnswered)),
+    history: (state.history || []).map(item => ({text:item.text,time:item.time}))
+  };
+}
+function restoreState(snap){
+  state.round = snap.round;
+  state.correct = snap.correct;
+  state.wrong = snap.wrong;
+  state.roleOverride = snap.roleOverride;
+  state.phase = snap.phase;
+  state.subq = snap.subq;
+  state.serviceDate = snap.serviceDate || null;
+  state.round7Decision = snap.round7Decision || null;
+  state.actorAnswered = JSON.parse(JSON.stringify(snap.actorAnswered || {}));
+  state.history = JSON.parse(JSON.stringify(snap.history || []));
+  renderHistory();
+  renderRound();
+}
+function goPrev(){
+  if(!state.navStack.length){
+    showFeedback('warn','Brak wcześniejszego kroku','To jest początek symulacji albo brak wcześniejszego kroku do cofnięcia.');
+    return;
+  }
+  const snap = state.navStack.pop();
+  restoreState(snap);
+}
+function submitCurrent(){
+  const round=rounds[state.round];
+  const q=currentQuestion(round);
+  if(!state.actorAnswered[state.round]){
+    if(state.selected===null){ const checked=document.querySelector('input[name="decision"]:checked'); if(checked){ state.selected=Number(checked.value); } }
+    if(state.selected===null){showFeedback('warn','Brak wyboru','Najpierw wybierz jedną odpowiedź.');return;}
+    let chosenActor = q.options[state.selected];
+    if(chosenActor===q.correct){
+      state.navStack.push(snapshotState());
+      state.actorAnswered[state.round]=true;
+      state.correct += 1; renderTop(); addHistory('Prawidłowo ustalono podmiot dokonujący czynności w rundzie'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.');
+      setTimeout(renderRound,300);
+    } else {
+      state.wrong += 1; renderTop(); addHistory('Nieprawidłowo ustalono podmiot dokonujący czynności w rundzie'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');
+    }
+    return;
+  }
+  if(round.mode==='info'){state.navStack.push(snapshotState()); addHistory('Zakończono analizę art. 349 k.p.k.');finishRound();return;}
+  if(round.mode==='r1multi'){
+    if(q.type==='info'){
+      state.navStack.push(snapshotState());
+      state.subq += 1;
+      addHistory('Wyświetlono informację o doręczeniu odpisów aktu oskarżenia.');
+      if(state.subq>=round.questions.length){finishRound();} else {renderRound();}
+      return;
+    }
+    if(q.type==='open'){
+      const ans = (document.getElementById('openAnswer').value || '').trim();
+      if(!ans){showFeedback('warn','Brak odpowiedzi','Wpisz odpowiedź.');return;}
+      const ok = (q.correctOpen || []).includes(ans);
+      if(ok){
+        state.navStack.push(snapshotState());
+        state.correct += 1; renderTop(); addHistory('Poprawna odpowiedź w Rundzie 1'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.');
+        state.subq += 1;
+        if(state.subq>=round.questions.length){setTimeout(finishRound,700);} else {setTimeout(renderRound,700);}
+      } else {
+        state.wrong += 1; renderTop(); addHistory('Nieprawidłowa odpowiedź w Rundzie 1'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');
+      }
+      return;
+    }
+    if(q.type==='multiple_choice'){
+      const sourceOptions = q._displayOptions || q.options || [];
+      const checked=[...document.querySelectorAll('input[data-multi="1"]:checked')].map(el => sourceOptions[Number(el.value)]).sort();
+      if(!checked.length){showFeedback('warn','Brak wyboru','Zaznacz co najmniej jedną odpowiedź.');return;}
+      const expected=(q.correctOptions||[]).slice().sort();
+      const ok = JSON.stringify(expected) === JSON.stringify(checked);
+      if(ok){
+        state.navStack.push(snapshotState());
+        state.correct += 1; renderTop(); addHistory('Poprawna odpowiedź w Rundzie 1'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.');
+        state.subq += 1;
+        if(state.subq>=round.questions.length){setTimeout(finishRound,700);} else {setTimeout(renderRound,700);}
+      } else {
+        state.wrong += 1; renderTop(); addHistory('Nieprawidłowa odpowiedź w Rundzie 1'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');
+      }
+      return;
+    }
+    if(state.selected===null){ const checked=document.querySelector('input[name="decision"]:checked'); if(checked){ state.selected=Number(checked.value); } }
+    if(state.selected===null){showFeedback('warn','Brak wyboru','Najpierw wybierz jedną odpowiedź.');return;}
+    const answer = q.options[state.selected];
+    if(answer===q.correct){
+      state.navStack.push(snapshotState());
+      state.correct += 1; renderTop(); addHistory('Poprawna odpowiedź w Rundzie 1'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.');
+      state.subq += 1;
+      if(state.subq>=round.questions.length){setTimeout(finishRound,700);} else {setTimeout(renderRound,700);}
+    } else {
+      state.wrong += 1; renderTop(); addHistory('Nieprawidłowa odpowiedź w Rundzie 1'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');
+    }
+    return;
+  }
+  if(round.mode==='round7' && state.phase==='A'){
+    state.navStack.push(snapshotState());
+    state.phase='B';
+    addHistory('Zapoznano się z wnioskiem Miłosza Alfa z art. 338a k.p.k.');
+    renderRound();
+    return;
+  }
+  if(round.mode==='round7' && state.phase==='C'){
+    state.navStack.push(snapshotState());
+    addHistory('Sprawa wróciła na tor rozprawy głównej po sprzeciwie pokrzywdzonych.');
+    finishRound();
+    return;
+  }
+  if(q.form){
+    const serviceDateValue = (document.getElementById('serviceDate')?.value || '').trim();
+    const hearingDateValue = (document.getElementById('hearingDate')?.value || '').trim();
+    const hearingTimeValue = (document.getElementById('hearingTime')?.value || '').trim();
+    const courtRoomValue = (document.getElementById('courtRoom')?.value || '').trim();
+
+    if(!serviceDateValue){
+      showFeedback('bad','Brak wymaganych elementów','Wskaż spodziewaną datę doręczenia zawiadomień.');
+      return;
+    }
+    if(!hearingDateValue){
+      showFeedback('bad','Brak wymaganych elementów','Wskaż datę rozprawy.');
+      return;
+    }
+    if(!hearingTimeValue){
+      showFeedback('bad','Brak wymaganych elementów','Wskaż godzinę rozprawy.');
+      return;
+    }
+    if(!courtRoomValue){
+      showFeedback('bad','Brak wymaganych elementów','Wskaż salę rozprawy.');
+      return;
+    }
+
+    const serviceDate = new Date(serviceDateValue + 'T00:00:00');
+    const hearingDate = new Date(hearingDateValue + 'T00:00:00');
+    const diffDays = Math.floor((hearingDate - serviceDate) / (1000*60*60*24));
+    if(Number.isNaN(diffDays) || diffDays < 7){
+      showFeedback('bad','Termin nieprawidłowy','Między spodziewanym doręczeniem zawiadomienia a terminem rozprawy głównej powinno upłynąć co najmniej 7 dni.');
+      return;
+    }
+
+    const [hh, mm] = hearingTimeValue.split(':').map(v => parseInt(v, 10));
+    const totalMinutes = hh * 60 + mm;
+    if(Number.isNaN(totalMinutes) || totalMinutes < 9*60 || totalMinutes > 15*60){
+      showFeedback('bad','Godzina nieprawidłowa','Godzina rozprawy powinna mieścić się między 9:00 a 15:00.');
+      return;
+    }
+
+    state.serviceDate = serviceDateValue;
+    state.navStack.push(snapshotState());
+    state.correct += 1;
+    renderTop();
+    addHistory('Sporządzono zarządzenie o wyznaczeniu rozprawy głównej');
+    showFeedback('ok','Zarządzenie przyjęte','Zarządzenie zostało sporządzone prawidłowo.');
+    if(round.mode==='multi' && Array.isArray(round.questions) && round.questions.length > 1){
+      state.subq += 1;
+      setTimeout(renderRound, 200);
+    } else {
+      setTimeout(finishRound, 500);
+    }
+    return;
+  }
+  if(round.mode==='multi'){
+    if(q.type==='info'){
+      state.navStack.push(snapshotState());
+      state.subq += 1;
+      addHistory('Wyświetlono informację.');
+      if(state.subq>=round.questions.length){setTimeout(finishRound,500);} else {setTimeout(renderRound,500);}
+      return;
+    }
+    if(q.type==='open'){
+      const ans = (document.getElementById('openAnswer').value || '').trim();
+      if(!ans){showFeedback('warn','Brak odpowiedzi','Wpisz odpowiedź.');return;}
+      const normalized = ans.replace(/\s+/g,'').toLowerCase();
+      const allowed = (q.correctOpen || []).map(v => String(v).replace(/\s+/g,'').toLowerCase());
+      const ok = allowed.includes(normalized);
+      if(ok){state.navStack.push(snapshotState()); state.correct += 1; renderTop(); addHistory('Poprawna ocena przesłanki'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.'); state.subq += 1; if(state.subq>=round.questions.length){setTimeout(finishRound,150);} else {setTimeout(renderRound,150);}}
+      else {state.wrong += 1; renderTop(); addHistory('Nieprawidłowa ocena przesłanki'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');}
+      return;
+    }
+    if(q.type==='ordering'){
+      const values=(q.correctOrder||[]).map((_,i) => (document.getElementById('ordering_'+i)?.value || '').trim());
+      if(values.some(v => !v)){showFeedback('warn','Brak odpowiedzi','Uzupełnij całą kolejność.');return;}
+      if(new Set(values).size !== values.length){showFeedback('bad','Nieprawidłowa kolejność','Każdą czynność można wybrać tylko raz.');return;}
+      const ok = JSON.stringify(values) === JSON.stringify(q.correctOrder || []);
+      if(ok){state.navStack.push(snapshotState()); state.correct += 1; renderTop(); addHistory('Poprawnie uporządkowano czynności'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.'); state.subq += 1; if(state.subq>=round.questions.length){setTimeout(finishRound,150);} else {setTimeout(renderRound,150);}}
+      else {state.wrong += 1; renderTop(); addHistory('Nieprawidłowo uporządkowano czynności'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');}
+      return;
+    }
+    if(q.type==='multiple_choice'){
+      const sourceOptions = q._displayOptions || q.options || [];
+      const checked=[...document.querySelectorAll('input[data-multi="1"]:checked')].map(el => sourceOptions[Number(el.value)]).sort();
+      if(!checked.length){showFeedback('warn','Brak wyboru','Zaznacz co najmniej jedną odpowiedź.');return;}
+      const expected=(q.correctOptions||[]).slice().sort();
+      const ok = JSON.stringify(expected) === JSON.stringify(checked);
+      if(ok){state.navStack.push(snapshotState()); state.correct += 1; renderTop(); addHistory('Poprawnie wskazano odpowiedzi'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.'); state.subq += 1; if(state.subq>=round.questions.length){setTimeout(finishRound,150);} else {setTimeout(renderRound,150);}}
+      else {state.wrong += 1; renderTop(); addHistory('Nieprawidłowo wskazano odpowiedzi'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');}
+      return;
+    }
+    if(state.selected===null){ const checked=document.querySelector('input[name="decision"]:checked'); if(checked){ state.selected=Number(checked.value); } }
+    if(state.selected===null){showFeedback('warn','Brak wyboru','Najpierw wybierz jedną odpowiedź.');return;}
+    const answer=q.options[state.selected];
+    if(answer===q.correct){
+      state.navStack.push(snapshotState());
+      state.correct += 1; renderTop(); addHistory('Poprawna ocena przesłanki'); showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.');
+      state.subq += 1;
+      const immediate = q.question === 'Czy zachodzą przesłanki fakultatywnego skierowania na posiedzenie, określone w art. 339 § 3a i 4 k.p.k.?';
+      if(state.subq>=round.questions.length){ immediate ? finishRound() : setTimeout(finishRound,150); }
+      else { immediate ? renderRound() : setTimeout(renderRound,150); }
+    }
+    else {state.wrong += 1; renderTop(); addHistory('Nieprawidłowa ocena przesłanki'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');}
+    return;
+  }
+  if(round.mode==='round7' && state.phase==='A'){
+    state.navStack.push(snapshotState());
+    state.phase='B';
+    addHistory('Zapoznano się z wnioskiem Miłosza Alfa z art. 338a k.p.k.');
+    renderRound();
+    return;
+  }
+  if(state.selected===null){showFeedback('warn','Brak wyboru','Najpierw wybierz jedną odpowiedź.');return;}
+  const chosen=q.options[state.selected];
+  if(round.mode==='round7' && state.phase==='B'){
+    if(state.selected===null){showFeedback('warn','Brak wyboru','Najpierw wybierz jedną odpowiedź.');return;}
+    const chosen = q.options[state.selected];
+    if(chosen === 'Kieruję sprawę na posiedzenie, o którym mowa w art. 343b k.p.k.'){
+      state.navStack.push(snapshotState());
+      state.correct += 1; renderTop();
+      state.round7Decision = '343b';
+      state.phase='C';
+      addHistory('Skierowano sprawę na posiedzenie z art. 343b k.p.k.');
+      showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.');
+      setTimeout(renderRound,400);
+    } else {
+      state.wrong += 1; renderTop();
+      addHistory('Nieprawidłowo oceniono dalszy tok procedowania po wniosku z art. 338a k.p.k.');
+      showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');
+    }
+    return;
+  }
+  if(chosen.correct){
+    state.navStack.push(snapshotState()); state.correct += 1; renderTop(); addHistory('Poprawna decyzja');
+    showFeedback('ok','Decyzja prawidłowa','Decyzja prawidłowa.');
+    if(round.mode==='combo' && state.phase==='A'){state.phase='B'; state.roleOverride='Przewodniczący składu orzekającego'; setTimeout(renderRound,900); return;}
+    setTimeout(finishRound,900);
+  } else {
+    state.wrong += 1; renderTop(); addHistory('Nieprawidłowa decyzja'); showFeedback('bad','Decyzja nieprawidłowa','Decyzja nieprawidłowa.');
+  }
+}
+
+document.getElementById('start-btn').addEventListener('click', ()=>{
+  el.startScreen.classList.add('hidden');
+  el.gameScreen.classList.remove('hidden');
+  renderDocs();
+  renderHistory();
+  renderRound();
+});
+document.getElementById('back-btn').addEventListener('click', ()=>{
+  el.gameScreen.classList.add('hidden');
+  el.startScreen.classList.remove('hidden');
+});
+document.getElementById('submit-btn').addEventListener('click', submitCurrent);
+document.getElementById('prev-btn').addEventListener('click', goPrev);
+document.getElementById('restart-btn').addEventListener('click', ()=>window.location.reload());
+</script>
+</body>
+</html>

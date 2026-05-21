@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Uczyć prawa inaczej: technologia jako narzędzie rozwiązywania problemów</title>
+  <meta name="description" content="Wystąpienie dr Martyny Kusak i dr Łukasza Szoszkiewicza. CyberLaw Lab, WPiA UAM. Konferencja Dydaktyka 360, Kraków 2026.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy:      #0c2e66;
+      --navy-dark: #0a2654;
+      --pink:      #c95e98;
+      --pink-light:#e078b0;
+      --cyan:      #3bbcdc;
+      --purple:    #735ab5;
+      --white:     #ffffff;
+      --white-dim: rgba(255,255,255,0.78);
+      --white-muted: rgba(255,255,255,0.55);
+      --gradient:  linear-gradient(90deg, #3bbcdc 0%, #735ab5 50%, #c95e98 100%);
+      --gradient-r: linear-gradient(90deg, #c95e98 0%, #735ab5 50%, #3bbcdc 100%);
+    }
+
+    /* Białe tło viewportu, żeby biały pasek stopki rozciągał się "przez ekran" */
+    html, body { background: #ffffff; }
+
+    .reveal-viewport { background: #ffffff !important; }
+
+    /* Slajd nadal navy — explicite, żeby treść pozostała ciemna */
+    .reveal .slides > section { background: var(--navy); }
+
+    .reveal {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 400;
+      color: var(--white);
+      font-size: 32px;
+    }
+
+    .reveal .slides { text-align: left; }
+    .reveal section { text-align: left; background: var(--navy); }
+
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--pink);
+      text-transform: none;
+      line-height: 1.15;
+      margin-bottom: 0.25em;
+    }
+
+    .reveal h1 { font-size: 1.85em; font-weight: 700; }
+    .reveal h2 { font-size: 1.35em; font-weight: 500; }
+    .reveal h3 { font-size: 1.05em; }
+    .reveal p { line-height: 1.45; margin: 0 0 0.6em; color: var(--white); }
+
+    /* === Title underline gradient === */
+    .reveal section .title-rule {
+      position: relative;
+      height: 3px;
+      width: 100%;
+      background: var(--gradient);
+      margin: 0 0 0.8em;
+      max-width: 100%;
+    }
+
+    /* === Sekcja framed: flexbox layout, footer flex-shrink:0 === */
+    .reveal section.framed {
+      height: 720px;
+      display: flex !important;
+      flex-direction: column;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* === Stopka — biały pasek zawsze na dole slajdu (banner PPTX 2048×138) === */
+    .reveal section.framed > .footer-logos {
+      flex: 0 0 88px;
+      width: 100%;
+      background: #ffffff;
+      text-align: center;
+      pointer-events: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .reveal section.framed > .footer-logos img {
+      width: 100%;
+      height: auto;
+      max-height: 88px;
+      display: block;
+      margin: 0;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    /* === Sygnet w prawym górnym rogu === */
+    .reveal section.framed .corner-mark {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.36em;
+      color: var(--white-muted);
+      letter-spacing: 0.12em;
+    }
+
+    /* === Iframe slide (Martyna's live tool) === */
+    .reveal section.framed.iframe-slide > .slide-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 10px 0 0;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reveal .iframe-titlebar {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0 40px 8px;
+    }
+
+    /* Iframe renderowany w szerokości desktop (1360px) i lekko przeskalowany,
+       żeby narzędzie pokazało układ desktopowy (jego breakpoint to 1300px) */
+    .reveal .tool-iframe-wrapper {
+      flex: 0 0 auto;
+      width: 1280px;
+      height: 588px;
+      overflow: hidden;
+      background: #f5f5f4;
+      position: relative;
+    }
+
+    .reveal .tool-iframe-wrapper iframe {
+      width: 1360px;
+      height: 625px;
+      border: 0;
+      display: block;
+      transform: scale(0.9412);
+      transform-origin: top left;
+    }
+
+    /* Lista myślnikowa Martyny */
+    .reveal ul.dash-list {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .reveal ul.dash-list li {
+      padding-left: 1.4em;
+      position: relative;
+      font-size: 0.82em;
+      line-height: 1.5;
+      margin-bottom: 0.55em;
+    }
+
+    .reveal ul.dash-list li::before {
+      content: '–';
+      position: absolute;
+      left: 0.2em;
+      color: var(--white-dim);
+      font-weight: 500;
+    }
+
+    /* Tytuł Martyny — różowy + cyjan gradient pod */
+    .reveal h2.martyna-title {
+      color: var(--pink);
+      font-weight: 500;
+      font-size: 1.4em;
+      letter-spacing: -0.005em;
+    }
+
+    /* Inline link w stylu Martyny */
+    .reveal a.regulation-link {
+      color: var(--cyan);
+      text-decoration: underline;
+      text-decoration-color: rgba(59,188,220,0.4);
+    }
+
+    /* === Section divider === */
+    .reveal section.divider {
+      background: var(--navy);
+      text-align: center;
+      padding: 0;
+    }
+
+    /* divider-wrapper styles consolidated in .divider.framed > .divider-wrapper below */
+
+    .reveal section.divider .divider-number {
+      font-size: 4em;
+      font-weight: 800;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.1em;
+    }
+
+    .reveal section.divider h1 {
+      font-size: 1.7em;
+      color: var(--pink);
+      font-weight: 600;
+    }
+
+    .reveal section.divider .divider-subtitle {
+      font-size: 0.7em;
+      color: var(--white-dim);
+      max-width: 80%;
+      margin: 0.6em auto 0;
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    /* === Big number === */
+    .reveal .big-number {
+      font-size: 6em;
+      font-weight: 800;
+      line-height: 1;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.04em;
+      margin: 0.1em 0;
+    }
+
+    /* === Cytat === */
+    .reveal blockquote {
+      border-left: 3px solid var(--cyan);
+      padding: 0.2em 0 0.2em 1.2em;
+      font-style: normal;
+      font-weight: 400;
+      font-size: 1em;
+      box-shadow: none;
+      background: transparent;
+      color: var(--white);
+      margin: 0.5em 0;
+      line-height: 1.35;
+    }
+
+    .reveal blockquote .attr {
+      font-style: italic;
+      color: var(--white-muted);
+      font-size: 0.55em;
+      display: block;
+      margin-top: 0.5em;
+      font-weight: 400;
+    }
+
+    /* === Listy w stylu Martyny (myślniki) === */
+    .reveal ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .reveal ul li {
+      margin-bottom: 0.5em;
+      padding-left: 1.2em;
+      position: relative;
+      font-size: 0.85em;
+      line-height: 1.4;
+    }
+
+    .reveal ul li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    /* === Slajd content wrapper (flex child, takes remaining space) === */
+    .reveal section.framed > .slide-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 40px 60px 16px;
+      box-sizing: border-box;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* === Divider wrapper (takes remaining space, centered content) === */
+    .reveal section.divider.framed > .divider-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 0 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    /* === Compare 84 vs 146 === */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4em;
+      align-items: center;
+      margin: 0.5em 0;
+    }
+
+    .compare-item { text-align: center; }
+
+    .compare-item .number {
+      font-size: 4.5em;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--pink);
+    }
+
+    .compare-item:last-child .number {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .compare-item .label-small {
+      font-size: 0.42em;
+      color: var(--white-muted);
+      margin-top: 0.5em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .compare-item .sub {
+      font-size: 0.45em;
+      color: var(--white-dim);
+      margin-top: 0.4em;
+      line-height: 1.4;
+    }
+
+    /* === Kaskada 6 follow-upów === */
+    .cascade {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6em 1.4em;
+      margin-top: 0.6em;
+    }
+
+    .cascade-item {
+      border-left: 3px solid var(--cyan);
+      padding: 0.1em 0 0.1em 0.7em;
+      font-size: 0.5em;
+      line-height: 1.3;
+    }
+
+    .cascade-item:nth-child(3),
+    .cascade-item:nth-child(4) { border-color: var(--purple); }
+    .cascade-item:nth-child(5),
+    .cascade-item:nth-child(6) { border-color: var(--pink); }
+
+    .cascade-item .num {
+      font-size: 0.72em;
+      color: var(--white-muted);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .cascade-item h4 {
+      font-size: 0.95em;
+      margin: 0.15em 0;
+      color: var(--pink);
+      font-weight: 600;
+    }
+
+    .cascade-item .q {
+      color: var(--white);
+      margin: 0;
+    }
+
+    /* === Prompt box === */
+    .prompt-box {
+      background: rgba(255,255,255,0.06);
+      border-left: 4px solid var(--cyan);
+      padding: 0.8em 1em;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.55em;
+      line-height: 1.5;
+      border-radius: 0 6px 6px 0;
+      color: var(--white);
+      margin: 0.5em 0;
+    }
+
+    /* === Prompt box — długi prompt z przyciskiem kopiowania === */
+    .reveal .prompt-wrap {
+      position: relative;
+      margin: 0.4em 0;
+    }
+
+    .reveal .prompt-box.prompt-long {
+      font-size: 0.4em;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 1.4em 1.1em 1em;
+      margin: 0;
+    }
+
+    .reveal .copy-btn {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      background: var(--cyan);
+      color: var(--navy);
+      border: 0;
+      border-radius: 5px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Manrope', sans-serif;
+      cursor: pointer;
+      z-index: 3;
+      letter-spacing: 0.02em;
+    }
+
+    .reveal .copy-btn:hover { background: #ffffff; }
+
+    /* === Przycisk pełnego ekranu === */
+    #fs-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 200;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: rgba(12, 46, 102, 0.55);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.35;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    #fs-btn:hover {
+      opacity: 1;
+      background: #3bbcdc;
+    }
+
+    #fs-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    @media print { #fs-btn { display: none; } }
+
+    /* Notatki prelegenta — niewidoczne w widoku głównym, tylko w speaker view (S) */
+    .reveal aside.notes { display: none; }
+
+    /* === Slajdy ze screenshotami symulacji (sekcja Martyny) === */
+    .reveal section.sim-shot {
+      background: #ffffff !important;
+      height: 720px;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+    .reveal section.sim-shot .sim-bar {
+      flex: 0 0 auto;
+      text-align: right;
+      padding: 10px 28px 6px;
+    }
+    .reveal section.sim-shot .sim-bar a {
+      font-size: 0.4em;
+      color: var(--purple);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 1px solid var(--cyan);
+    }
+    .reveal section.sim-shot .sim-img {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px 16px;
+    }
+    .reveal section.sim-shot .sim-img img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      display: block;
+    }
+
+    .reveal .try-line {
+      font-size: 0.5em;
+      line-height: 1.5;
+      margin-top: 0.7em;
+      color: var(--white-dim);
+    }
+
+    .reveal .try-line a {
+      color: var(--cyan);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(59,188,220,0.45);
+      font-weight: 600;
+    }
+
+    /* === Demo CTA (slajd demo) === */
+    .reveal .demo-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: rgba(59, 188, 220, 0.12);
+      border: 1.5px solid var(--cyan);
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.62em;
+      font-weight: 600;
+    }
+
+    .reveal .demo-cta .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 0 4px rgba(201, 94, 152, 0.22);
+      flex: 0 0 auto;
+    }
+
+    /* === Licznik czasu na slajdzie pauzy === */
+    .reveal .pause-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 0.6em;
+      padding: 7px 16px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.18);
+      cursor: pointer;
+      user-select: none;
+    }
+    .reveal .pause-timer .tval {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62em;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.04em;
+    }
+    .reveal .pause-timer .tlbl {
+      font-size: 0.4em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white-muted);
+    }
+    .reveal .pause-timer.running .tval { color: var(--cyan); }
+    .reveal .pause-timer.done .tval { color: var(--pink); }
+
+    /* === Steps 1-2-3 === */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2em;
+      margin-top: 0.8em;
+    }
+
+    .step { font-size: 0.5em; line-height: 1.4; }
+
+    .step .step-num {
+      font-size: 2.2em;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--cyan);
+      letter-spacing: -0.04em;
+    }
+
+    .step:nth-child(2) .step-num { color: var(--pink-light); }
+    .step:nth-child(3) .step-num { color: var(--pink); }
+
+    .step .step-title {
+      font-weight: 600;
+      color: var(--white);
+      margin-top: 0.3em;
+      font-size: 1em;
+    }
+
+    .step .step-desc {
+      color: var(--white-dim);
+      font-size: 0.85em;
+      margin-top: 0.15em;
+    }
+
+    /* === Cztery kompetencje === */
+    .competences {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7em;
+      margin: 0.5em 0;
+    }
+
+    .comp { font-size: 0.5em; line-height: 1.3; }
+
+    .comp .comp-num {
+      font-size: 1.4em;
+      font-weight: 700;
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .comp:nth-child(2) .comp-num { color: #6d8ad0; }
+    .comp:nth-child(3) .comp-num { color: var(--purple); }
+    .comp:nth-child(4) .comp-num { color: var(--pink); }
+
+    .comp .comp-title {
+      font-weight: 600;
+      color: var(--pink);
+      margin: 0.2em 0;
+      font-size: 1.05em;
+    }
+
+    .comp .comp-desc {
+      color: var(--white-dim);
+      font-size: 0.85em;
+    }
+
+    /* === Tools grid === */
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4em;
+      margin: 0.8em 0;
+    }
+
+    .tool { font-size: 0.55em; line-height: 1.4; }
+
+    .tool .tool-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--cyan);
+      font-size: 1.1em;
+      margin-bottom: 0.3em;
+    }
+
+    .tool:nth-child(2) .tool-name { color: var(--pink-light); }
+    .tool:nth-child(3) .tool-name { color: var(--pink); }
+
+    .tool .tool-role { color: var(--white-dim); font-size: 0.95em; }
+
+    /* === Materials grid === */
+    .materials {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4em 2em;
+      margin-top: 0.5em;
+    }
+
+    .material {
+      font-size: 0.45em;
+      line-height: 1.5;
+      padding: 0.2em 0;
+    }
+
+    .material .mat-label {
+      font-weight: 600;
+      color: var(--pink);
+      letter-spacing: 0.02em;
+    }
+
+    .material a {
+      color: var(--cyan);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(59,188,220,0.4);
+    }
+
+    .material a:hover { color: var(--white); }
+
+    .reveal .accent { color: var(--cyan); font-weight: 600; }
+    .reveal .accent-pink { color: var(--pink); font-weight: 600; }
+    .reveal .muted { color: var(--white-muted); font-size: 0.78em; line-height: 1.4; }
+
+    /* === Label tag === */
+    .reveal .label {
+      display: inline-block;
+      font-size: 0.4em;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--white-muted);
+      margin-bottom: 0.7em;
+      font-weight: 600;
+    }
+
+    /* === Reveal overrides === */
+    .reveal .controls { color: var(--cyan); }
+    .reveal .progress { color: var(--cyan); height: 3px; background: rgba(255,255,255,0.1); }
+    .reveal .slide-number {
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      color: var(--white-muted);
+      background: transparent;
+      bottom: 12px;
+      right: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ============ 1. TYTUŁ WSPÓLNY ============ -->
+    <section class="framed">
+      <div class="slide-content" style="text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 100%;">
+        <h2 class="martyna-title" style="font-size: 1.55em; max-width: 90%; margin: 0 auto 0.6em;">
+          Uczyć prawa inaczej: technologia jako narzędzie rozwiązywania problemów
+        </h2>
+        <div class="title-rule" style="margin: 0 auto 1.6em; max-width: 70%;"></div>
+        <p style="font-size: 0.85em; color: var(--white); margin: 0.2em 0;">dr Martyna Kusak, dr Łukasz Szoszkiewicz</p>
+        <p style="font-size: 0.72em; color: var(--white-dim); margin: 0.2em 0;">Wydział Prawa i Administracji UAM</p>
+        <p style="font-size: 0.72em; color: var(--white-dim); margin: 0.2em 0;">CyberLaw Lab</p>
+        <div style="margin-top: 1.5em; display: flex; flex-direction: column; align-items: center; gap: 0.4em;">
+          <img src="assets/qr-deck.png" alt="Kod QR — slajdy" style="width: 118px; height: 118px; border-radius: 7px; box-shadow: 0 5px 16px rgba(0,0,0,0.32);">
+          <div style="font-size: 0.6em; color: var(--white-dim);">Slajdy na telefonie — zeskanuj i wejdź</div>
+        </div>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 2. PLAN PREZENTACJI ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <h2 class="martyna-title">Plan prezentacji</h2>
+        <div class="title-rule"></div>
+        <p style="font-size: 0.72em; color: var(--white-dim); margin-bottom: 1.1em; max-width: 92%;">
+          Na wstępie: wydziałowe i uniwersyteckie tło rozwijania narzędzi dydaktycznych opartych na AI.
+        </p>
+        <ol style="padding-left: 1.2em; font-size: 0.85em; line-height: 1.55; color: var(--white);">
+          <li style="margin-bottom: 0.9em;"><strong style="color: var(--pink);">Student – odbiorca narzędzia.</strong> <span style="color: var(--white-dim);">Narzędzia cyfrowe jako pomoc w rozwiązaniu „problemów" wykładowcy.</span></li>
+          <li style="margin-bottom: 0.9em;"><strong style="color: var(--pink);">Student – twórca narzędzia.</strong> <span style="color: var(--white-dim);">Narzędzia cyfrowe jako ścieżka rozwiązywania problemów przez studentów.</span></li>
+        </ol>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 3. TŁO REGULACYJNE ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <h2 class="martyna-title">Tło regulacyjne i narzędzia wspierające dydaktykę</h2>
+        <div class="title-rule"></div>
+        <ul class="dash-list">
+          <li><a class="regulation-link" href="https://amu.edu.pl/__data/assets/pdf_file/0028/487477/Rekomendacje-dotyczace-stosowania-sztucznej-inteligencji-na-Uniwersytecie-im.-Adama-Mickiewicza-w-Poznaniu.pdf" target="_blank" rel="noopener">Rekomendacje dot. stosowania sztucznej inteligencji na UAM</a></li>
+          <li>Zarządzenie nr 426/2023/2024 w sprawie zasad korzystania z systemów sztucznej inteligencji w procesie kształcenia studentów</li>
+          <li>Rekomendacje wydziałowe związane ze specyfiką nauczanych kierunków</li>
+          <li>Narzędzia dla dydaktyków, m. in. Copilot</li>
+        </ul>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ DIVIDER — SEKCJA 1 ============ -->
+    <section class="divider framed">
+      <div class="divider-wrapper">
+        <div class="divider-number">1.</div>
+        <h1>Student – odbiorca narzędzia</h1>
+        <p class="divider-subtitle">
+          Narzędzia cyfrowe jako pomoc w rozwiązaniu „problemów" wykładowcy
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 4. STUDENT — ODBIORCA · METODY ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <h2 class="martyna-title">Student – odbiorca narzędzia</h2>
+        <div class="title-rule"></div>
+        <ul class="dash-list">
+          <li>Nauczany przedmiot: <strong style="color: var(--white);">Postępowanie karne</strong> (dwa semestry, obowiązkowe ćwiczenia)</li>
+          <li>Szerokie wykorzystanie metod dydaktycznych: kazusy, grywalizacja, „gorące krzesło", „czarne historie"</li>
+        </ul>
+        <div style="margin-top: 1.4em; display: grid; grid-template-columns: 1.1fr 0.9fr 1fr; gap: 1em; font-size: 0.55em; line-height: 1.4;">
+          <div style="background: #fff; color: #1e293b; padding: 0.9em 1em; border-radius: 6px;">
+            <div style="font-weight: 700; margin-bottom: 0.4em;">Zagadka 3 „Szybki koniec"</div>
+            <div style="color: #475569;">Pełnomocnik oskarżyciela posiłkowego nie zgadzał się z wyrokiem sądu pierwszej instancji. W apelacji dokładnie to opisał. Sprawa zakończyła się jednak szybciej niż ktokolwiek by się spodziewał.</div>
+          </div>
+          <div style="background: #fff; border-radius: 6px; position: relative; min-width: 0; overflow: hidden;">
+            <img src="assets/zbiorek.png" alt="Polski proces karny — materiały do ćwiczeń" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: 88%; max-height: 88%; box-shadow: 0 4px 14px rgba(0,0,0,0.3);">
+          </div>
+          <div style="background: #fff; color: #1e293b; padding: 0.9em 1em; border-radius: 6px;">
+            <div style="font-size: 0.85em; color: var(--pink); font-weight: 700;">00:50</div>
+            <div style="font-weight: 700; margin-top: 0.4em; line-height: 1.35;">Czy fakt, że świadek jest alkoholikiem jest per se wystarczającą podstawą do powzięcia wątpliwości, o której mowa w art. 192 § 2 kpk?</div>
+            <div style="color: var(--pink); margin-top: 0.5em; font-size: 0.95em;">II AKa 306/21 — Wyrok Sądu Apelacyjnego w Gdańsku</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 5. ZAŁOŻENIA SYMULACJI ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <h2 class="martyna-title">Student – odbiorca narzędzia</h2>
+        <div class="title-rule"></div>
+        <ul class="dash-list">
+          <li>Symulacja cyfrowa jako wsparcie na konkretnym etapie nauki</li>
+          <li>Bazowy poziom kompetencji cyfrowych studentów</li>
+          <li>Prompt w 18 krokach, akta zbudowane na cele symulacji</li>
+          <li>AI wsparła budowę symulacji, nie aspekty merytoryczne</li>
+          <li>Interfejs – celowo „nudny", świadomy brak bodźców i bonusów, brak aplikacji mobilnej</li>
+        </ul>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 7. STRUKTURA SYMULACJI ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <h2 class="martyna-title">Student – odbiorca narzędzia</h2>
+        <div class="title-rule"></div>
+        <p style="font-size: 0.7em; color: var(--white-dim); margin-bottom: 0.8em;">18 rund — co testujemy</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em 2em; font-size: 0.62em; line-height: 1.5;">
+          <ul class="dash-list" style="margin: 0;">
+            <li>Kontrola formalna aktu oskarżenia</li>
+            <li>Decyzje przewodniczącego składu orzekającego</li>
+            <li>Wyznaczanie rozprawy głównej (formularz)</li>
+            <li>Wezwania i zawiadomienia stron</li>
+          </ul>
+          <ul class="dash-list" style="margin: 0;">
+            <li>Rozpatrzenie wniosków oskarżonego (art. 338a, 343a/b k.p.k.)</li>
+            <li>Kolejność czynności rozpoczynających rozprawę</li>
+            <li>Postępowanie dowodowe i protokoły</li>
+            <li>Decyzje proceduralne pod presją czasu</li>
+          </ul>
+        </div>
+        <p style="font-size: 0.55em; color: var(--white-muted); margin-top: 1em; font-style: italic;">
+          Każda runda = jedno pytanie zamknięte, otwarte lub formularz. Feedback natychmiastowy.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ SYMULACJA — PRZYKŁADOWE PYTANIA (1/3) ============ -->
+    <section class="sim-shot">
+      <div class="sim-bar">
+        <a href="symulacja-rozprawy-karnej.html" target="_blank" rel="noopener">↗ otwórz symulację w nowej karcie</a>
+      </div>
+      <div class="sim-img"><img src="assets/sim-q1.png" alt="Symulacja rozprawy karnej — przykładowe pytania, runda 1"></div>
+    </section>
+
+    <!-- ============ SYMULACJA — PRZYKŁADOWE PYTANIA (2/3) ============ -->
+    <section class="sim-shot">
+      <div class="sim-bar">
+        <a href="symulacja-rozprawy-karnej.html" target="_blank" rel="noopener">↗ otwórz symulację w nowej karcie</a>
+      </div>
+      <div class="sim-img"><img src="assets/sim-q2.png" alt="Symulacja rozprawy karnej — formularz, runda 5"></div>
+    </section>
+
+    <!-- ============ SYMULACJA — PRZYKŁADOWE PYTANIA (3/3) ============ -->
+    <section class="sim-shot">
+      <div class="sim-bar">
+        <a href="symulacja-rozprawy-karnej.html" target="_blank" rel="noopener">↗ otwórz symulację w nowej karcie</a>
+      </div>
+      <div class="sim-img"><img src="assets/sim-q3.png" alt="Symulacja rozprawy karnej — przykładowe pytania, rundy 6 i 8"></div>
+    </section>
+
+    <!-- ============ 8. AKTA SYMULACJI ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <h2 class="martyna-title">Student – odbiorca narzędzia</h2>
+        <div class="title-rule"></div>
+        <p style="font-size: 0.7em; color: var(--white-dim); margin-bottom: 0.6em;">Akta zbudowane na cele symulacji</p>
+        <ul class="dash-list">
+          <li>Pełen, spójny stan faktyczny — sprawa fikcyjna, ale dochodząca standardów akt rzeczywistych</li>
+          <li>Dokumenty procesowe zsynchronizowane z rundami — student widzi to, co realnie widziałby sędzia w danej fazie</li>
+          <li>Możliwa adaptacja do innych dziedzin: cywilne, administracyjne, międzynarodowe</li>
+        </ul>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 9. REAKCJE I WNIOSKI ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <h2 class="martyna-title">Student – odbiorca narzędzia</h2>
+        <div class="title-rule"></div>
+        <ul class="dash-list">
+          <li>Reakcje studentów</li>
+          <li>Wnioski z perspektywy dydaktyka</li>
+        </ul>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 10. SECTION DIVIDER ============ -->
+    <section class="divider framed">
+      <div class="divider-wrapper">
+        <div class="divider-number">2.</div>
+        <h1>Student – twórca narzędzia</h1>
+        <p class="divider-subtitle">
+          „Myślenie o kodzie wyostrza problemy prawnicze, na które tylko prawnik odpowie."
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 11. OTWARCIE — ANEGDOTA ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// część 2 · punkt wyjścia</span>
+        <h2 style="font-size: 1.15em;">Zaczęło się od Ctrl+F</h2>
+        <div class="title-rule"></div>
+        <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2em; align-items: start; margin-top: 0.3em;">
+          <div>
+            <img src="assets/ConsultationTBSP.jpg" alt="Posiedzenie organu traktatowego ONZ"
+                 style="width: 100%; border-radius: 6px; display: block; box-shadow: 0 6px 20px rgba(0,0,0,0.35);">
+            <p style="font-size: 0.4em; color: var(--white-muted); margin-top: 0.5em; font-style: italic;">
+              Posiedzenie organu traktatowego ONZ
+            </p>
+          </div>
+          <div style="font-size: 0.8em; line-height: 1.55;">
+            <p>Kilkanaście lat temu pewien profesor skompilował wszystkie General Comments do jednego pliku Word — by przeszukiwać je naraz przez Ctrl+F.</p>
+            <p style="margin-top: 0.8em;">Dekadę później zbudowałem prawdziwą wyszukiwarkę. Jako prawnik, bez wykształcenia informatycznego, z pomocą AI.</p>
+            <p class="accent-pink" style="margin-top: 1.1em; font-weight: 600; font-size: 1.1em;">
+              Technika była wymagająca. Najtrudniejsze były pytania prawnicze.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 12. OTWARCIE — NAJTRUDNIEJSZE PYTANIE ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// część 2 · najtrudniejsze pytanie</span>
+        <h2 style="font-size: 1.1em;">Najtrudniejsze pytanie nie jest techniczne</h2>
+        <div class="title-rule"></div>
+        <p style="font-size: 0.72em; max-width: 94%;">
+          Chcę dodać filtr: <span class="accent">„pokaż rekomendacje dotyczące dzieci"</span>. Brzmi prosto.
+        </p>
+        <p style="font-size: 0.62em; max-width: 94%; margin-top: 0.4em;" class="muted">
+          Ale jak traktować terminy <strong style="color:#fff;">youth</strong>, <strong style="color:#fff;">adolescents</strong>, <strong style="color:#fff;">young persons</strong>? Wszystkie łapać pod tag „children"?
+        </p>
+        <div style="margin: 0.8em auto; width: 82%; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 22px rgba(0,0,0,0.4);">
+          <img src="assets/uhri-disclaimer.png" alt="Disclaimer UHRI — Universal Human Rights Index" style="width: 100%; display: block;">
+        </div>
+        <p style="font-size: 0.56em; max-width: 94%;">
+          To nie jest mój prywatny problem. <span class="accent-pink">UHRI</span> — oficjalna baza ONZ, blisko 300 000 rekomendacji — ostrzega disclaimerem: tagi to „indicative insights", nie definitywne kategorie. <span class="accent">Każde takie pytanie, w klasie, staje się ćwiczeniem dla prawnika.</span>
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 13. LEKCJA #1 — BASELINE CYFROWY ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// lekcja 1 — punkt startu</span>
+        <h2>Punkt startu jest niżej, niż zakładałem</h2>
+        <div class="title-rule"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3em; align-items: start; margin: 0.2em 0;">
+          <div style="text-align: center;">
+            <div class="big-number" style="font-size: 4.4em;">86%</div>
+            <p style="font-size: 0.58em; margin-top: 0.2em; line-height: 1.4;">
+              studentów na moich zajęciach na UAM <strong>nie słyszało wcześniej</strong> o większości omawianych technologii
+              <span class="muted" style="display:block; font-size: 0.82em; margin-top: 0.25em;">ankieta zajęciowa · n = 22</span>
+            </p>
+          </div>
+          <div style="text-align: center;">
+            <div class="big-number" style="font-size: 4.4em;">6%</div>
+            <p style="font-size: 0.58em; margin-top: 0.2em; line-height: 1.4;">
+              uczestników warsztatów dla studentów GCHR <strong>kiedykolwiek użyło</strong> płatnego modelu LLM
+              <span class="muted" style="display:block; font-size: 0.82em; margin-top: 0.25em;">ankieta zajęciowa · n = 15</span>
+            </p>
+          </div>
+        </div>
+        <p style="font-size: 0.64em; margin-top: 0.7em; max-width: 95%;">
+          Świadomość, ekspozycja, umiejętności cyfrowe — punkt startu jest niższy i znacznie bardziej <strong>nierówny</strong>, niż zakładałem.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 13. DEMO ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// demo</span>
+        <h2>General Comments Database</h2>
+        <div class="title-rule"></div>
+        <p style="font-size: 0.92em;">
+          To jest <span class="accent-pink">narzędzie z anegdoty</span> — wyszukiwarka, którą zbudowałem w 2023.
+        </p>
+        <p style="font-size: 0.76em; max-width: 90%; margin-top: 0.6em;">
+          200+ Komentarzy Ogólnych organów traktatowych ONZ, w pełni przeszukiwalne. Tę samą metodę — zacznij od prawniczego problemu, kod zostaw AI — przekazałem młodym prawnikom. Większość z nich po zajęciach była w stanie zbudować własne narzędzie.
+        </p>
+        <p style="margin-top: 0.9em;">
+          <a href="https://lszoszk.github.io/generalcomments/" target="_blank" rel="noopener" class="demo-cta">
+            <span class="live-dot"></span>NA ŻYWO — otwórz wyszukiwarkę &nbsp;·&nbsp; lszoszk.github.io/generalcomments
+          </a>
+        </p>
+        <p class="accent-pink" style="font-size: 0.7em; margin-top: 1.2em; font-style: italic;">
+          Wartość nie jest w produkcie. Jest w procesie, przez który student przechodzi z AI.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 14. LEKCJA #2 — PURPOSE BEFORE PROCESS ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// lekcja 2 — purpose before process</span>
+        <h2>Po co my to budujemy?</h2>
+        <div class="title-rule"></div>
+        <blockquote style="font-size: 1.15em; margin-top: 0.4em;">
+          „Nie rozumiałem, <strong>PO CO</strong> to budujemy."
+        </blockquote>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2em; margin-top: 1.4em; font-size: 0.7em;">
+          <div>
+            <div class="muted" style="margin-bottom: 0.3em;">ZŁY SYLABUS</div>
+            <div>„Dzień 1: instalujemy Pythona."</div>
+          </div>
+          <div class="fragment">
+            <div style="color: var(--cyan); font-weight: 600; margin-bottom: 0.3em;">DOBRY SYLABUS</div>
+            <div>„Masz 200 dokumentów. Znajdź wzór."</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 15. PAUZA — INITIAL PROMPT ============ -->
+    <section class="framed" id="prompt">
+      <div class="slide-content">
+        <span class="corner-mark">// pauza interaktywna</span>
+        <h2 style="font-size: 1.05em; margin-bottom: 0.1em;">Spróbujmy.</h2>
+        <div class="title-rule"></div>
+        <div style="display: flex; gap: 1.15em; align-items: stretch; margin: 0.4em 0;">
+          <div class="prompt-wrap" style="flex: 1 1 auto; min-width: 0; margin: 0;">
+            <button class="copy-btn" onclick="copyPrompt(this)">Kopiuj prompt</button>
+          <div class="prompt-box prompt-long" id="prompt-text">Create a complete web application for searching UN treaty body documents with the following functions:
+
+1. Paragraph-Level Extraction
+- Extract the first 30 paragraphs from the UN document attached
+- Each paragraph maintains its original numbering (1-30)
+- Full text preservation with proper formatting
+
+2. Thematic Labeling System
+- Each paragraph has been categorized with relevant UN human rights framework themes — come up with 6 most relevant. Display in the output why and how did you select and defined categories.
+
+3. Advanced Search Functionality
+- Keyword Search: Find individual terms (e.g., "information," "speech")
+- Thematic Filtering: Filter by specific human rights themes
+- Highlight Results: Search terms highlighted in yellow
+- Real-time Search: Instant results as you type
+
+4. User Interface
+- Modern, responsive design similar to OHCHR style
+- Live dashboard with stats about filtered documents — theme distribution, term frequency, and bigrams
+- Glass morphism effects and professional appearance
+- Paragraph numbering system for reference
+- Intuitive copy text and citation function</div>
+          </div>
+          <div style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6em;">
+            <div style="background: #fff; padding: 8px; border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,0.34); line-height: 0;">
+              <img src="assets/qr-prompt.png" alt="Kod QR — slajd z promptem" style="width: 108px; height: 108px; display: block;">
+            </div>
+            <div style="font-size: 0.34em; color: var(--cyan); font-weight: 700; letter-spacing: 0.1em; text-align: center; line-height: 1.5;">ZESKANUJ —<br>TEN SLAJD<br>NA TELEFONIE</div>
+          </div>
+        </div>
+        <p class="try-line">
+          Wypróbuj najnowsze modele za darmo: <a href="https://lmarena.ai/" target="_blank" rel="noopener">LM Arena</a> albo <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a> — w Gemini włącz <strong style="color: var(--cyan);">Canvas</strong> i wybierz model <strong style="color: var(--cyan);">3.1 Pro</strong>. Zamiast wgrywać cały zbiór danych, wskaż przykładowy dokument, np. <a href="https://undocs.org/CCPR/C/GC/37" target="_blank" rel="noopener">CCPR/C/GC/37</a> <span class="muted">(right of peaceful assembly)</span>.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ PUENTA — APLIKACJA ZBUDOWANA Z PROMPTU ============ -->
+    <section class="framed iframe-slide">
+      <div class="slide-content">
+        <div class="iframe-titlebar">
+          <h2 style="font-size: 1em; margin-bottom: 0;">Oto co zbudował ten prompt</h2>
+          <a class="regulation-link" href="wyszukiwarka-gc37.html" target="_blank" style="font-size: 0.42em; color: var(--cyan); text-decoration: none;">↗ otwórz w nowej karcie</a>
+        </div>
+        <div class="tool-iframe-wrapper">
+          <iframe
+            id="app-iframe"
+            src="wyszukiwarka-gc37.html"
+            title="Wyszukiwarka GC37 — aplikacja zbudowana z promptu"
+            scrolling="yes"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 16. PAUZA — KASKADA FOLLOW-UPÓW ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// sześć pytań prawniczych z budowy jednej wyszukiwarki</span>
+        <h2 style="font-size: 1.1em;">I to jest <span class="accent">tylko początek.</span></h2>
+        <div class="title-rule"></div>
+        <div class="cascade">
+          <div class="cascade-item fragment">
+            <div class="num">1 · SKĄD DANE</div>
+            <h4>FOI · API · interoperacyjność</h4>
+            <p class="q">Skąd wziąć dane? Czy pozyskać je w trybie dostępu do informacji publicznej? Czym jest interoperacyjność i API?</p>
+          </div>
+          <div class="cascade-item fragment">
+            <div class="num">2 · REWIZJE GC</div>
+            <h4>Wersjonowanie interpretacji</h4>
+            <p class="q">Organy traktatowe rewidują swoje General Comments. Pokazujemy obie wersje? Wcześniejsza interpretacja — oznaczona jako nieaktualna, czy ukryta?</p>
+          </div>
+          <div class="cascade-item fragment">
+            <div class="num">3 · MOC PRAWNA PREAMBUŁY</div>
+            <h4>Tekst czy kontekst?</h4>
+            <p class="q">Czy preambuła General Recommendation (CERD, CEDAW) jest równoważna reszcie tekstu?</p>
+          </div>
+          <div class="cascade-item fragment">
+            <div class="num">4 · EWOLUCJA TERMINÓW</div>
+            <h4>youth · adolescents · child</h4>
+            <p class="q">Przy filtrze „migrants" albo „children" które trafienia łapać? Terminy mogą być różnie interpretowane przez różne organy.</p>
+          </div>
+          <div class="cascade-item fragment">
+            <div class="num">5 · JĘZYK NATURALNY VS PROGRAMOWANIA</div>
+            <h4>Granice <i>Rules as Code</i></h4>
+            <p class="q">Czy możliwe jest wykrywanie rodzajów wykładni (np. językowa, funkcjonalna)? Jak dalece możemy zalgorytmizować prawo?</p>
+          </div>
+          <div class="cascade-item fragment">
+            <div class="num">6 · ZAUFANIE DO NARZĘDZI</div>
+            <h4>Wiarygodność wyników i jakość badań</h4>
+            <p class="q">UHRI sam ostrzega: tagi to „indicative insights". HUDOC stosuje "importance" - jak ono działa? Pracując nad <a class="regulation-link" href="https://lszoszk.github.io/ECHR-Dashboard/" target="_blank" rel="noopener">HUDOC+</a> dowiedziałem się, że HUDOC pozwala na pełne przeszukiwanie tylko spraw poziomów 1–2 (z czterech).</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 17. LEKCJA #4 — BIMODALNOŚĆ ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// lekcja 4 — bimodalność</span>
+        <h2>Krzywa uczenia łamie się na pół</h2>
+        <div class="title-rule"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4em; align-items: center; margin: 0.3em 0;">
+          <div style="text-align: center;">
+            <div class="big-number" style="font-size: 5em;">38%</div>
+            <p class="muted" style="font-size: 0.55em; margin-top: 0.4em; letter-spacing: 0.08em; text-transform: uppercase;">Złapało od razu</p>
+          </div>
+          <div style="text-align: center;">
+            <div class="big-number" style="font-size: 5em;">25%</div>
+            <p class="muted" style="font-size: 0.55em; margin-top: 0.4em; letter-spacing: 0.08em; text-transform: uppercase;">Zostało zgubionych</p>
+          </div>
+        </div>
+        <p style="font-size: 0.85em; margin-top: 0.8em; text-align: center;">
+          AI <span class="accent-pink">nie spłaszcza</span> krzywej uczenia — <strong>łamie ją na pół.</strong>
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 18. ODPOWIEDŹ SCEPTYKOM ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// odpowiedź sceptykom</span>
+        <h2>„To nie nasza dziedzina."</h2>
+        <div class="title-rule"></div>
+        <blockquote style="font-size: 1em;">
+          „To nie nasza dziedzina — to informatyka."
+          <span class="attr">— koleżanka na korytarzu</span>
+        </blockquote>
+        <p style="font-size: 0.78em; margin-top: 1em; max-width: 88%;">
+          Niech spróbuje sam jeden weekend.<br>
+          <span class="accent-pink" style="font-weight: 600;">Z kodem AI poradzi sobie szybko, ale zada pytania dla prawnika.</span>
+        </p>
+        <p class="muted" style="margin-top: 1.4em; font-size: 0.55em; max-width: 90%;">
+          Specjalny Sprawozdawca ds. niezależności sędziów i prawników w raporcie A/80/169 (2025) ostrzega przed AI w sądach. To nie znosi naszego obowiązku — to go uzasadnia.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 19. CO Z TYM JUTRO — ZBIORY DANYCH ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// co z tym jutro · zbiory danych</span>
+        <h2 style="font-size: 1.15em;">Zbiory danych prawniczych to praca dla prawnika</h2>
+        <div class="title-rule"></div>
+        <div class="compare">
+          <div class="compare-item">
+            <div class="number">84</div>
+            <div class="label-small"><a href="https://www.tandfonline.com/doi/metrics/10.1080/13642987.2025.2552467?scroll=top#metrics-summary" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline; text-decoration-color: var(--cyan);">Artykuł w czasopiśmie</a></div>
+            <div class="sub">odsłony miesięcznie</div>
+          </div>
+          <div class="compare-item">
+            <div class="number">146</div>
+            <div class="label-small"><a href="https://huggingface.co/datasets/lszoszk/treaty-bodies-general-comments" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline; text-decoration-color: var(--cyan);">Zbiór danych — HuggingFace</a></div>
+            <div class="sub">pobrania miesięcznie</div>
+          </div>
+        </div>
+        <p style="font-size: 0.66em; margin-top: 0.8em; text-align: center;">
+          Mój <span class="accent-pink">zbiór danych</span> jest pobierany częściej, niż czytany jest artykuł powstały na jego podstawie.
+        </p>
+        <p style="font-size: 0.58em; margin-top: 0.6em; max-width: 94%; margin-left: auto; margin-right: auto; text-align: center;">
+          To prawnik decyduje o tagowaniu, taksonomii i odesłaniach między elementami zbioru. Można to zostawić informatykom — ale zrobią to ze swojej perspektywy, prawdopodobnie pomijając istotne dla prawnika elementy.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 20. SYLABUS + 4 KOMPETENCJE ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// co z tym jutro · sylabus</span>
+        <h2>Dwa laby + cztery kompetencje</h2>
+        <div class="title-rule"></div>
+        <p style="font-size: 0.6em; max-width: 92%;" class="muted">
+          <strong style="color: var(--white);">Wczesny lab</strong> (podstawowe kompetencje cyfrowe, wyrównanie startu) +
+          <strong style="color: var(--white);">późny lab</strong> (4–5 rok, zastosowanie w pracy magisterskiej i własnej praktyce).
+        </p>
+        <div class="competences">
+          <div class="comp">
+            <div class="comp-num">01</div>
+            <div class="comp-title">Weryfikacja</div>
+            <div class="comp-desc">Wynik modelu jako tekst podejrzany z założenia</div>
+          </div>
+          <div class="comp">
+            <div class="comp-num">02</div>
+            <div class="comp-title">Benchmarki</div>
+            <div class="comp-desc">Budowa benchmarków wymaga zrozumienia tematu i identyfikacji odpowiednich kryteriów</div>
+          </div>
+          <div class="comp">
+            <div class="comp-num">03</div>
+            <div class="comp-title">LLM vs skrypt</div>
+            <div class="comp-desc">Determinizm kontra probabilistyka. AI może napisać deterministyczny skrypt — i ograniczyć swoją rolę w pipelinie</div>
+          </div>
+          <div class="comp">
+            <div class="comp-num">04</div>
+            <div class="comp-title">Konfiguracja</div>
+            <div class="comp-desc">System prompt, RAG, API</div>
+          </div>
+        </div>
+        <p style="font-size: 0.6em; margin-top: 0.8em;" class="accent-pink">
+          Ocenianie: <span style="color: var(--white); font-weight: 400;">projekt zamiast eseju. Wiedza prawnicza w designie. Kodowaniem zajmuje się AI.</span>
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 22. ZAMKNIĘCIE ============ -->
+    <section class="framed">
+      <div class="slide-content">
+        <span class="corner-mark">// zamknięcie</span>
+        <h2 style="font-size: 1.25em; max-width: 95%; line-height: 1.2;">
+          „Myślenie o kodzie wyostrza problemy natury prawnej."
+        </h2>
+        <div class="title-rule"></div>
+        <p style="font-size: 0.75em; margin-top: 1.2em; max-width: 85%; line-height: 1.55;">
+          Nie wiem, czy uczę tego dobrze.<br>
+          <span class="accent" style="font-weight: 600;">Wiem, że uczę teraz.</span><br>
+          Bo jeśli zaczniemy za pięć lat — będziemy uczyć z drugiego rzędu.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+    <!-- ============ 23. PODZIĘKOWANIE ============ -->
+    <section class="framed">
+      <div class="slide-content" style="display: flex; flex-direction: column; justify-content: center; text-align: center;">
+        <h2 style="font-size: 1.6em; color: var(--pink); margin-bottom: 0.15em;">Dziękujemy za uwagę</h2>
+        <div class="title-rule" style="margin: 0 auto 1.5em; max-width: 56%;"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3.4em; max-width: 92%; margin: 0 auto; font-size: 0.62em; line-height: 1.5;">
+          <div>
+            <div style="color: var(--pink); font-weight: 700; font-size: 1.25em;">dr Martyna Kusak</div>
+            <div class="muted" style="margin-top: 0.35em;">Wydział Prawa i Administracji<br>Uniwersytet im. Adama Mickiewicza w Poznaniu</div>
+            <div style="margin-top: 0.5em;">
+              <a href="mailto:martyna.kusak@amu.edu.pl" style="color: var(--cyan); text-decoration: none;">martyna.kusak@amu.edu.pl</a>
+            </div>
+          </div>
+          <div>
+            <div style="color: var(--pink); font-weight: 700; font-size: 1.25em;">dr Łukasz Szoszkiewicz</div>
+            <div class="muted" style="margin-top: 0.35em;">Wydział Prawa i Administracji · CyberLaw Lab<br>Uniwersytet im. Adama Mickiewicza w Poznaniu</div>
+            <div style="margin-top: 0.5em;">
+              <a href="https://lszoszk.github.io" target="_blank" rel="noopener" style="color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(59,188,220,0.45); font-weight: 600;">lszoszk.github.io</a>
+              &nbsp;·&nbsp;
+              <a href="mailto:l.szoszkiewicz@amu.edu.pl" style="color: var(--cyan); text-decoration: none;">l.szoszkiewicz@amu.edu.pl</a>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 1.4em; display: flex; flex-direction: column; align-items: center; gap: 0.55em;">
+          <img src="assets/qr-deck.png" alt="Kod QR do slajdów" style="width: 140px; height: 140px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.35);">
+          <div style="font-size: 0.5em; line-height: 1.45;">
+            <span class="accent" style="font-weight: 700;">Zeskanuj</span> — te slajdy, prompt do skopiowania i wyszukiwarka GC37.
+          </div>
+        </div>
+        <p style="font-size: 0.54em; margin-top: 1em; max-width: 86%; margin-left: auto; margin-right: auto; line-height: 1.5;">
+          Materiały do zajęć — strona <span class="accent">lszoszk.github.io</span>, zakładka „teaching": kursy, notatniki, repozytoria i slajdy.
+        </p>
+        <p style="font-size: 0.42em; margin-top: 0.8em;" class="muted">
+          Slajdy na licencji CC BY 4.0 — skopiuj, zaadaptuj, użyj na swoich zajęciach.
+        </p>
+      </div>
+      <div class="footer-logos"><img src="assets/logotypy.png" alt="WPiA UAM · CyberLaw Lab"></div>
+    </section>
+
+  </div>
+</div>
+
+<button id="fs-btn" title="Pełny ekran (F)" aria-label="Pełny ekran">
+  <svg id="fs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>
+  </svg>
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    width: 1280,
+    height: 720,
+    margin: 0,
+    minScale: 0.2,
+    maxScale: 2.0,
+    controls: true,
+    controlsTutorial: false,
+    progress: true,
+    center: false,
+    keyboard: true,
+    plugins: [ RevealNotes ]
+  });
+</script>
+
+<script>
+  // Kopiowanie promptu do schowka (z fallbackiem dla file://)
+  function copyPrompt(btn) {
+    var text = document.getElementById('prompt-text').innerText;
+    var done = function () {
+      btn.textContent = 'Skopiowano ✓';
+      setTimeout(function () { btn.textContent = 'Kopiuj prompt'; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // Wstrzyknięcie CSS do iframe symulacji — kompaktuje narzędzie,
+  // żeby zmieściło się w slajdzie (działa przy serwowaniu z http/https;
+  // przy file:// przeglądarka blokuje dostęp i narzędzie zostaje przewijalne)
+  (function () {
+    var f = document.getElementById('sim-iframe');
+    if (!f) return;
+    f.addEventListener('load', function () {
+      try {
+        var d = f.contentDocument || f.contentWindow.document;
+        var st = d.createElement('style');
+        st.textContent = '.doc-preview,#doc-body-center{min-height:30vh!important;max-height:36vh!important;}';
+        d.head.appendChild(st);
+      } catch (e) { /* inny origin (file://) — narzędzie pozostaje przewijalne */ }
+    });
+  })();
+
+  // Animacja liczenia dużych liczb przy wejściu na slajd
+  (function () {
+    function animateNumber(el) {
+      var raw = el.dataset.target || el.textContent.trim();
+      el.dataset.target = raw;
+      var m = raw.match(/^(\d+)(.*)$/);
+      if (!m) return;
+      var target = parseInt(m[1], 10), suffix = m[2] || '', dur = 750, start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(eased * target) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target + suffix;
+      }
+      el.textContent = '0' + suffix;
+      requestAnimationFrame(step);
+    }
+    function animateSlide(slide) {
+      if (!slide) return;
+      slide.querySelectorAll('.big-number, .compare-item .number').forEach(animateNumber);
+    }
+    if (window.Reveal) {
+      Reveal.on('slidechanged', function (e) { animateSlide(e.currentSlide); });
+      Reveal.on('ready', function (e) { animateSlide(e.currentSlide); });
+    }
+  })();
+
+  // Licznik czasu na slajdzie pauzy
+  (function () {
+    var el = document.getElementById('pause-timer');
+    var val = document.getElementById('timer-val');
+    if (!el || !val) return;
+    var total = 15 * 60, remaining = total, ticking = false, iv = null;
+    function fmt(s) { var m = Math.floor(s / 60), ss = s % 60; return m + ':' + (ss < 10 ? '0' : '') + ss; }
+    function tick() {
+      if (remaining > 0) { remaining--; val.textContent = fmt(remaining); }
+      if (remaining <= 0) { clearInterval(iv); ticking = false; el.classList.remove('running'); el.classList.add('done'); }
+    }
+    el.addEventListener('click', function () {
+      if (ticking) {
+        clearInterval(iv); ticking = false; el.classList.remove('running');
+      } else {
+        if (remaining <= 0) { remaining = total; el.classList.remove('done'); val.textContent = fmt(remaining); }
+        ticking = true; el.classList.add('running');
+        iv = setInterval(tick, 1000);
+      }
+    });
+  })();
+
+  // Przycisk pełnego ekranu
+  (function () {
+    var btn = document.getElementById('fs-btn');
+    var icon = document.getElementById('fs-icon');
+    if (!btn || !icon) return;
+    var expand = 'M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3';
+    var compress = 'M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3';
+    btn.addEventListener('click', function () {
+      var d = document, el = d.documentElement;
+      if (!d.fullscreenElement && !d.webkitFullscreenElement) {
+        (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el);
+      } else {
+        (d.exitFullscreen || d.webkitExitFullscreen || function () {}).call(d);
+      }
+    });
+    function sync() {
+      var fs = document.fullscreenElement || document.webkitFullscreenElement;
+      icon.querySelector('path').setAttribute('d', fs ? compress : expand);
+      btn.title = fs ? 'Wyjdź z pełnego ekranu (F)' : 'Pełny ekran (F)';
+    }
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  })();
+</script>
+
+</body>
+</html>
